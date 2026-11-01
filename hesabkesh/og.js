@@ -147,6 +147,9 @@ function page(r) {
   }
 
   if (res && !res.error) {
+    // Personalized calculations are for sharing, not separate search entries.
+    // Keep their canonical URL for Telegram's result-specific previews.
+    html = setMeta(html, 'name', 'robots', 'noindex, follow');
     const p = calc.verdictProfile(res.ear);
     // Large-image cards may show only a shortened title, without the description.
     // Put the calculated rate first so the key result survives truncation.
