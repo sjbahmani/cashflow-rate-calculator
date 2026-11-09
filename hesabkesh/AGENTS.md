@@ -30,7 +30,9 @@ This repository contains a Persian static website for calculating the real cost 
 - Duplicate an existing `<article class="card article-card">` block. Give the article and heading unique IDs, and match `aria-labelledby` to the heading ID.
 - Include a Persian title, source/author attribution, a concise original summary, and a direct link to the full source. Retain `rel="noopener noreferrer"` for links opening a new tab.
 - Add new cards first to show newest entries first. Reuse the existing classes for consistent styling.
-- The section is directly accessible with `?tab=articles`. These cards are not separate landing pages, so they need no `pages.js` or sitemap entry.
+- The section is directly accessible with `?tab=articles`. Direct links at `/?tab=articles&article=ARTICLE_ID` are rendered by `og.js` as separate, expanded article documents with Article structured data. Keep article cards in `index.html` as the single content source; no `pages.js` entry is needed.
+- Add each article's direct URL to `sitemap.xml` with `&amp;` between query parameters. Keep redirects and alternate URL variants out of the sitemap.
+- Article documents have ordinary navigation links and no calculator scripts. Verify the selected article is visible without JavaScript, has one H1, and retains formulas, source links, and related-article navigation.
 - Verify article navigation, source links, mobile layout, and returning to both calculators without losing inputs.
 
 - For long articles, keep a short introduction visible and place the full text inside `<details class="article-details">` with a `<summary>` control. Reuse `.article-full` and `.article-formula` (with `dir="ltr"`) for readable formulas.

@@ -350,6 +350,7 @@ node tests/calculators.mjs
 node tests/accessibility.mjs
 node tests/seo-pages.mjs
 node tests/url-state.mjs
+node tests/article-previews.mjs
 ```
 
 SEO landing pages are defined in `hesabkesh/pages.js`, linked from the page footer,
@@ -363,3 +364,16 @@ explicit calculator parameters in shared URLs take precedence.
 When adding a landing page, also update the trailing-slash redirect in
 `hesabkesh.nginx.conf`. `tests/seo-pages.mjs` verifies those routes alongside
 the rendered headings, metadata, structured data, sitemap and internal links.
+
+Direct article links (`/?tab=articles&article=article-effective-rate`, for example)
+are rendered as individual article documents by `og.js`. The complete article is
+visible without JavaScript, with its own H1, canonical URL, Article structured
+data, and ordinary links back to the calculator and related articles. Article
+content continues to live in the cards in `index.html`; add each article URL to
+the sitemap. A plain static server retains the existing article tab behavior.
+
+Search Console may exclude HTTP, `/index.html`, trailing-slash, and query-state
+variants because they redirect or declare the main page as canonical. JavaScript
+resources may be crawled without being indexed; keep them crawlable so Google
+can render the calculators. Neither category requires forcing those URLs into
+the index.

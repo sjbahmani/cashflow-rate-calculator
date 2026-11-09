@@ -113,7 +113,48 @@ function articlePreview(html, id) {
     }
     return text;
   };
-  return { title: plain(title[1]), description: plain(intro[1]) };
+  return { id, title: plain(title[1]), description: plain(intro[1]), content: card[0] };
+}
+
+// Article URLs must serve an article document, rather than another copy of the
+// calculator that only changes its title and opens a tab after JavaScript loads.
+function renderArticle(html, article) {
+  const url = SITE + '/?tab=articles&article=' + article.id;
+  let head = html.slice(0, html.indexOf('</head>'));
+  head = fill(head, /(<title>)[^<]*(<\/title>)/, escapeAttr(article.title + ' | حساب‌کش'));
+  head = setMeta(head, 'name', 'description', article.description);
+  head = setPreview(head, article.title, article.description, url);
+  head = setMeta(head, 'property', 'og:type', 'article');
+  head = head.replace(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/g, '');
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: article.title, description: article.description,
+    url, mainEntityOfPage: url, inLanguage: 'fa-IR',
+    image: SITE + '/og-image.png',
+    publisher: { '@type': 'Organization', name: 'حساب‌کش', url: SITE + '/' }
+  };
+  head += '\n<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>\n</head>';
+  const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
+    .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب‌کش">' +
+      '<a href="/">محاسبه‌گر</a><a href="/?tab=articles">همهٔ مقالات</a></nav>');
+  const content = article.content
+    .replace(/<h2([^>]*)>[\s\S]*?<\/h2>/, () => '<h1 id="' + article.id + '-title">' + escapeAttr(article.title) + '</h1>')
+    .replace(/<details class="article-details">/g, '<details class="article-details" open>');
+  const related = [];
+  const cards = html.match(/<article class="card article-card" id="[^"]+"[\s\S]*?<\/article>/g) || [];
+  cards.forEach(card => {
+    const id = card.match(/ id="([^"]+)"/)[1];
+    if (id === article.id) return;
+    const other = articlePreview(html, id);
+    if (other) related.push('<li><a href="/?tab=articles&amp;article=' + id + '">' + escapeAttr(other.title) + '</a></li>');
+  });
+  const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
+  return head + '\n<body data-rendered="server" class="article-page">' +
+    '<a class="skip-link" href="#main-content">پرش به محتوای اصلی</a><div class="container">' + header +
+    '<main id="main-content" tabindex="-1"><div class="article-reader">' + content +
+    '<nav class="article-related" aria-label="مطالعه بیشتر"><h2>مطالعه بیشتر</h2><ul>' + related.join('') +
+    '<li><a href="/">محاسبه سود وام و خرید اقساطی</a></li></ul></nav></div></main>' +
+    footer + '</div></body></html>';
 }
 
 function page(r) {
@@ -129,13 +170,8 @@ function page(r) {
 
   const article = articlePreview(html, r.args.article);
   if (article) {
-    const url = SITE + '/?tab=articles&article=' + r.args.article;
-    html = fill(html, /(<title>)[^<]*(<\/title>)/, escapeAttr(article.title));
-    html = setMeta(html, 'name', 'description', article.description);
-    html = setPreview(html, article.title, article.description, url);
-    html = setMeta(html, 'property', 'og:type', 'article');
     r.headersOut['Content-Type'] = 'text/html';
-    r.return(200, html);
+    r.return(200, renderArticle(html, article));
     return;
   }
 

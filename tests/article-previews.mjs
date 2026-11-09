@@ -10,6 +10,7 @@ const source = fs.readFileSync('hesabkesh/og.js', 'utf8')
   .replace(/^import .*;$/gm, '').replace('export default { page };', '');
 const context = vm.createContext({ fs: { readFileSync: () => html }, calc, pages });
 vm.runInContext(source, context);
+const articleBodies = new Set();
 for (const id of ['article-rate-guide', 'article-effective-rate', 'article-installment-impact']) {
   let response;
   context.page({
@@ -22,7 +23,26 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.ok(response.includes('<meta name="twitter:title" content="' + title + '">'));
   assert.ok(response.includes('<meta property="og:type" content="article">'));
   assert.ok(response.includes('href="https://hesabkesh.ir/?tab=articles&amp;article=' + id + '"'));
+  assert.equal([...response.matchAll(/<article\b/g)].length, 1, 'serve only the selected article');
+  assert.equal([...response.matchAll(/<h1\b/g)].length, 1);
+  assert.ok(response.includes('<h1 id="' + id + '-title">' + title + '</h1>'));
+  assert.ok(response.includes('<details class="article-details" open>'), 'full article is open before scripts run');
+  assert.ok(!response.includes('id="panel-installment"'), 'article pages do not duplicate calculator content');
+  assert.ok(!response.includes('onclick='), 'article navigation works without calculator handlers');
+  assert.ok(!response.includes('src="./experience.js"'));
+  assert.ok(!response.includes('src="./more-tools.js'));
+  const schemas = [...response.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  assert.equal(schemas.length, 1);
+  assert.equal(schemas[0]['@type'], 'Article');
+  assert.equal(schemas[0].headline, title);
+  assert.equal(schemas[0].mainEntityOfPage, 'https://hesabkesh.ir/?tab=articles&article=' + id);
+  assert.ok(response.includes('<a href="/">محاسبه‌گر</a>'));
+  assert.ok(response.includes('href="/?tab=articles"'));
+  assert.ok(!response.includes('noindex'));
+  articleBodies.add(response.split('<body')[1]);
 }
+assert.equal(articleBodies.size, 3, 'each article serves a distinct body');
+console.log('Passed: distinct article documents without calculator scripts, expanded content, single main heading, article schema, and working navigation.');
 assert.equal(context.articlePreview(html, 'article-missing'), null);
 assert.equal(context.articlePreview(html, '.*'), null);
 

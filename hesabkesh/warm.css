@@ -308,3 +308,13 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
   #panel-tools .tool-result-column .result-card,
   #panel-tools .tool-result-column .result-placeholder { margin-top:0; }
 }
+
+/* Direct article URLs are readable without the calculator or JavaScript. */
+.article-reader{max-width:850px;margin:32px auto}
+.article-reader .article-card{padding:0;background:none}
+.article-reader h1{font-size:clamp(26px,4vw,38px);line-height:1.7;margin-bottom:20px}
+.article-reader .article-meta{font-size:12px;margin-bottom:16px}
+.article-related{border-top:1px solid var(--border);padding-top:24px;margin-top:32px}
+.article-related h2{font-size:20px;margin-bottom:12px}
+.article-related ul{padding-right:22px;line-height:2}
+.article-related a{color:var(--primary)}

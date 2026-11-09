@@ -38,7 +38,11 @@ for (const [path, landing] of Object.entries(pages)) {
 assert.equal(titles.size, Object.keys(pages).length);
 assert.equal(descriptions.size, titles.size);
 assert.equal(headings.size, titles.size);
-assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 1);
+const articleIds = [...template.matchAll(/<article class="card article-card" id="([^"]+)"/g)].map(m => m[1]);
+for (const id of articleIds) {
+  assert.ok(sitemap.includes('<loc>https://hesabkesh.ir/?tab=articles&amp;article=' + id + '</loc>'));
+}
+assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 1 + articleIds.length);
 // Repository-authored strings are still escaped when injected into HTML or JSON-LD.
 const escaped = context.applyLanding(template, '/example', { ...pages['/bank-loan'], question: 'A < B & "C"', intro: '<script>bad</script>' });
 assert.ok(escaped.includes('<h1 id="hero-heading">A &lt; B &amp; &quot;C&quot;</h1>'));
