@@ -5,6 +5,8 @@ The Persian-language static calculator ([hesabkesh](https://hesabkesh.ir)) and P
 ## Website and project layout
 
 - `hesabkesh/index.html`: calculator UI, article summaries, expandable full articles and MathML formulas. No build step.
+- `hesabkesh/app.js`, `base.css`, and `warm.css`: shared calculator interactions and styles, loaded as cacheable assets.
+- `hesabkesh/about.html`: About/contact page, served at `/about` in production.
 - `hesabkesh/calc.js`: shared browser/nginx njs calculation code. Installment schedules use bisection; bank-loan cashflows use Newton-style iteration.
 - `hesabkesh/og.js` and `hesabkesh/pages.js`: server-rendered landing pages and link previews. See `hesabkesh.nginx.conf` for nginx with njs.
 - `test.py`: fixed monthly installments, with `k` zero-payment months before `n` installments.
@@ -351,6 +353,7 @@ node tests/accessibility.mjs
 node tests/seo-pages.mjs
 node tests/url-state.mjs
 node tests/article-previews.mjs
+node tests/seo-maintenance.mjs
 ```
 
 SEO landing pages are defined in `hesabkesh/pages.js`, linked from the page footer,
@@ -377,3 +380,17 @@ variants because they redirect or declare the main page as canonical. JavaScript
 resources may be crawled without being indexed; keep them crawlable so Google
 can render the calculators. Neither category requires forcing those URLs into
 the index.
+
+After modifying JavaScript or CSS, run `node scripts/refresh-asset-versions.mjs`
+to refresh the content-based URL versions in HTML and module imports. This
+utility uses Node built-ins and is not required to serve or run the site.
+The nginx configuration caches static assets for one hour and keeps dynamic
+calculator responses outside that cache policy. Deploy the new asset files
+alongside the HTML, and validate/reload the nginx configuration when changing
+its routing or cache headers.
+
+Article summaries, credited authors and actual text-modification dates are
+shared by the visible article cards and Article structured data. Publication
+dates are omitted unless confirmed. The separate source-review date in the
+rate guide is not updated by a metadata or presentation edit. The sitemap now
+includes the About/contact page as well as calculators and articles.

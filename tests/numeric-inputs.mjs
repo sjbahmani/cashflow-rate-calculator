@@ -1,8 +1,9 @@
+import { readPageSource } from './page-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import calc from '../hesabkesh/calc.js';
-const html = readFileSync(new URL('../hesabkesh/index.html', import.meta.url), 'utf8');
+const html = readPageSource();
 const fields = {};
 const ctx = vm.createContext({
   document: { getElementById: id => fields[id] ||= {value:''} },

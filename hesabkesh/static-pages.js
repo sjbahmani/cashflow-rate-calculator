@@ -1,8 +1,20 @@
 // Landing-page navigation for a plain static server. Production uses og.js.
-import pages from './pages.js';
+import pages from './pages.js?v=f461a48489';
 
 export default function prepareStaticPages() {
   if (document.body.dataset.rendered === 'server') return;
+  document.querySelectorAll('a[href="/about"],a[href="/about#about-team"]').forEach(link => {
+    const target = new URL('./about.html', location.href);
+    target.hash = new URL(link.href, location.href).hash;
+    link.href = target.href;
+  });
+  document.querySelectorAll('a[href^="/?tab=articles"]').forEach(link => {
+    const original = new URL(link.getAttribute('href'), location.href);
+    const target = new URL('./index.html', location.href);
+    target.search = original.search;
+    target.hash = original.hash;
+    link.href = target.href;
+  });
   const entry = new URL('./index.html', location.href);
   function prepareLinks() {
     document.querySelectorAll('.seo-content a[href^="/"]').forEach(link => {

@@ -6,7 +6,8 @@ import calc from '../hesabkesh/calc.js';
 
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const template = read('hesabkesh/index.html');
-const context = vm.createContext({ fs: { readFileSync: () => template }, calc, pages });
+const about = read('hesabkesh/about.html');
+const context = vm.createContext({ fs: { readFileSync: path => path.endsWith('/about.html') ? about : template }, calc, pages });
 vm.runInContext(read('hesabkesh/og.js').replace(/^import .*;$/gm, '').replace('export default { page };', ''), context);
 const sitemap = read('hesabkesh/sitemap.xml');
 const nginx = read('hesabkesh.nginx.conf');
@@ -42,7 +43,14 @@ const articleIds = [...template.matchAll(/<article class="card article-card" id=
 for (const id of articleIds) {
   assert.ok(sitemap.includes('<loc>https://hesabkesh.ir/?tab=articles&amp;article=' + id + '</loc>'));
 }
-assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 1 + articleIds.length);
+assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 2 + articleIds.length);
+let aboutResponse;
+context.page({ uri: '/about', args: {}, headersOut: {}, variables: { document_root: '.' },
+  return(status, body) { assert.equal(status, 200); aboutResponse = body; } });
+assert.equal(aboutResponse, about);
+assert.ok(about.includes('<link rel="canonical" href="https://hesabkesh.ir/about">'));
+assert.ok(sitemap.includes('<loc>https://hesabkesh.ir/about</loc>'));
+assert.ok(template.includes('href="/about"'));
 // Repository-authored strings are still escaped when injected into HTML or JSON-LD.
 const escaped = context.applyLanding(template, '/example', { ...pages['/bank-loan'], question: 'A < B & "C"', intro: '<script>bad</script>' });
 assert.ok(escaped.includes('<h1 id="hero-heading">A &lt; B &amp; &quot;C&quot;</h1>'));

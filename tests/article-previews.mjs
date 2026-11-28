@@ -1,3 +1,4 @@
+import { readPageSource, template } from './page-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -5,10 +6,10 @@ import { spawnSync } from 'node:child_process';
 import calc from '../hesabkesh/calc.js';
 import pages from '../hesabkesh/pages.js';
 
-const html = fs.readFileSync('hesabkesh/index.html', 'utf8');
+const html = readPageSource();
 const source = fs.readFileSync('hesabkesh/og.js', 'utf8')
   .replace(/^import .*;$/gm, '').replace('export default { page };', '');
-const context = vm.createContext({ fs: { readFileSync: () => html }, calc, pages });
+const context = vm.createContext({ fs: { readFileSync: () => template }, calc, pages });
 vm.runInContext(source, context);
 const articleBodies = new Set();
 for (const id of ['article-rate-guide', 'article-effective-rate', 'article-installment-impact']) {
@@ -36,6 +37,13 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.equal(schemas[0]['@type'], 'Article');
   assert.equal(schemas[0].headline, title);
   assert.equal(schemas[0].mainEntityOfPage, 'https://hesabkesh.ir/?tab=articles&article=' + id);
+  assert.equal(schemas[0].author.name, 'حساب‌کش');
+  assert.equal(schemas[0].author.url, 'https://hesabkesh.ir/about#about-team');
+  assert.match(schemas[0].dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(response.includes('<time datetime="' + schemas[0].dateModified + '">'));
+  assert.ok(response.includes('دربارهٔ تهیه‌کننده'));
+  assert.ok(schemas[0].description.length < 170, 'use a dedicated, concise article summary');
+  assert.ok(!/<script[^>]+src=/.test(response), 'article pages do not load calculator scripts');
   assert.ok(response.includes('<a href="/">محاسبه‌گر</a>'));
   assert.ok(response.includes('href="/?tab=articles"'));
   assert.ok(!response.includes('noindex'));

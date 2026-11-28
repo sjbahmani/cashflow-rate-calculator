@@ -318,3 +318,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 .article-related h2{font-size:20px;margin-bottom:12px}
 .article-related ul{padding-right:22px;line-height:2}
 .article-related a{color:var(--primary)}
+
+.article-byline,.article-date{font-size:12px;line-height:1.9;color:var(--muted);margin-bottom:10px}
+.article-byline a{color:var(--primary)}
+.article-reader>section{margin:24px 0}
+.article-reader>section>h2{font-size:22px;margin-bottom:12px}

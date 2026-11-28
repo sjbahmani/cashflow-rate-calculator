@@ -1,7 +1,8 @@
+import { readPageSource } from './page-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const html=readFileSync(new URL('../hesabkesh/index.html',import.meta.url),'utf8');
+const html=readPageSource();
 const experience=readFileSync(new URL('../hesabkesh/experience.js',import.meta.url),'utf8');
 const preference={matches:true};
 const context=vm.createContext({document:{addEventListener(){}},matchMedia:()=>preference});

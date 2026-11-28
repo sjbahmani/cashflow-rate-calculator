@@ -1,3 +1,4 @@
+import { readPageSource } from './page-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -54,7 +55,7 @@ assert.ok(Number.isNaN(parseSolarDate('1405/07/31')));
 for(let offset=-1500;offset<=1500;offset+=13) {
  const date=end+offset*day; assert.equal(parseSolarDate(solarDate(date)),date);
 }
-const html=fs.readFileSync(new URL('../hesabkesh/index.html',import.meta.url),'utf8');
+const html=readPageSource();
 for(const [,attrs,source] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
  if(!/type="(?:module|application\/ld\+json)"/.test(attrs)) new vm.Script(source);
 }

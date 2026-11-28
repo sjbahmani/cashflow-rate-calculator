@@ -113,7 +113,14 @@ function articlePreview(html, id) {
     }
     return text;
   };
-  return { id, title: plain(title[1]), description: plain(intro[1]), content: card[0] };
+  const data = name => {
+    const match = card[0].match(new RegExp(' data-' + name + '="([^"]+)"'));
+    return match ? match[1] : null;
+  };
+  return {
+    id, title: plain(title[1]), description: data('description') || plain(intro[1]),
+    author: data('author'), modified: data('modified'), content: card[0]
+  };
 }
 
 // Article URLs must serve an article document, rather than another copy of the
@@ -133,6 +140,10 @@ function renderArticle(html, article) {
     image: SITE + '/og-image.png',
     publisher: { '@type': 'Organization', name: 'حساب‌کش', url: SITE + '/' }
   };
+  if (article.author) schema.author = {
+    '@type': 'Organization', name: article.author, url: SITE + '/about#about-team'
+  };
+  if (article.modified && /^\d{4}-\d{2}-\d{2}$/.test(article.modified)) schema.dateModified = article.modified;
   head += '\n<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>\n</head>';
   const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
     .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب‌کش">' +
@@ -158,6 +169,11 @@ function renderArticle(html, article) {
 }
 
 function page(r) {
+  if (r.uri === '/about') {
+    r.headersOut['Content-Type'] = 'text/html';
+    r.return(200, fs.readFileSync(r.variables.document_root + '/about.html', 'utf8'));
+    return;
+  }
   const landing = Object.prototype.hasOwnProperty.call(pages, r.uri) ? pages[r.uri] : null;
   if (r.uri !== '/' && !landing) {
     r.return(404);

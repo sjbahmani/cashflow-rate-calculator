@@ -1,9 +1,10 @@
+import { readPageSource } from './page-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { formatPaymentLines } from '../hesabkesh/number-display.js';
 
-const html = readFileSync(new URL('../hesabkesh/index.html', import.meta.url), 'utf8');
+const html = readPageSource();
 const source = html.match(/function restoreFromUrl\(\) \{[\s\S]*?\n\}/)[0];
 function restore(search, preset = '') {
   const fields = {};
