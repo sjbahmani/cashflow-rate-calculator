@@ -389,6 +389,53 @@ calculator responses outside that cache policy. Deploy the new asset files
 alongside the HTML, and validate/reload the nginx configuration when changing
 its routing or cache headers.
 
+### WWW redirect and TLS deployment
+
+`hesabkesh.nginx.conf` redirects HTTP requests for both hostnames and HTTPS
+requests for `www.hesabkesh.ir` to `https://hesabkesh.ir` with status **301**.
+`$request_uri` preserves the full path and query string, including shared
+calculator inputs. HTTP certificate challenges are served without redirecting.
+
+Both hostnames must resolve to the serving origin or CDN. When using a CDN,
+add `www.hesabkesh.ir` there and enable a valid edge certificate for it; an
+origin nginx redirect cannot fix an edge TLS handshake failure. Any CDN
+redirect must also preserve the path and query string. Forward
+`/.well-known/acme-challenge/` on HTTP to this origin without redirects or
+caching for the webroot certificate workflow below.
+
+On the existing server (which already has the `hesabkesh.ir` Certbot certificate),
+install the updated nginx configuration and deploy the site to `/var/www/crc`.
+Then run:
+
+```sh
+# Load the HTTP challenge location and the redirect vhosts.
+sudo nginx -t && sudo systemctl reload nginx
+
+# Expand the shared origin certificate to cover both hostnames.
+sudo certbot certonly --webroot -w /var/www/crc --cert-name hesabkesh.ir --expand \
+  -d hesabkesh.ir -d www.hesabkesh.ir \
+  --deploy-hook 'nginx -t && systemctl reload nginx'
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot renew --dry-run
+```
+
+The deploy hook validates and reloads nginx after successful renewals. Keep
+the server's Certbot renewal timer enabled. Until certificate expansion
+succeeds, the old origin certificate may fail validation for HTTPS `www`.
+If the CDN cannot forward HTTP challenges, use its supported DNS-01 workflow
+to obtain the certificate instead.
+
+Verify the public edge after deployment (do not use `curl -k`):
+
+```sh
+curl -sS -o /dev/null -D - 'http://hesabkesh.ir/bank-loan?amount=100000000&tab=loan'
+curl -sS -o /dev/null -D - 'http://www.hesabkesh.ir/bank-loan?amount=100000000&tab=loan'
+curl -sS -o /dev/null -D - 'https://www.hesabkesh.ir/bank-loan?amount=100000000&tab=loan'
+```
+
+Each must return `301` with
+`Location: https://hesabkesh.ir/bank-loan?amount=100000000&tab=loan`.
+
 Article summaries, credited authors and actual text-modification dates are
 shared by the visible article cards and Article structured data. Publication
 dates are omitted unless confirmed. The separate source-review date in the
