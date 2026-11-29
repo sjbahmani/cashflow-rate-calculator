@@ -15,7 +15,7 @@ const articleBodies = new Set();
 for (const id of ['article-rate-guide', 'article-effective-rate', 'article-installment-impact']) {
   let response;
   context.page({
-    uri: '/', args: { article: id, cash: '30000000', pmt: '3800000', n: '10' },
+    uri: '/articles/' + id.slice(8), args: {},
     variables: { document_root: '.', request_uri: '/' }, headersOut: {},
     return(status, body) { assert.equal(status, 200); response = body; },
     error(message) { throw new Error(message); },
@@ -23,7 +23,7 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   const title = html.match(new RegExp('<h2 id="' + id + '-title"[^>]*><a[^>]*>([^<]+)'))[1];
   assert.ok(response.includes('<meta name="twitter:title" content="' + title + '">'));
   assert.ok(response.includes('<meta property="og:type" content="article">'));
-  assert.ok(response.includes('href="https://hesabkesh.ir/?tab=articles&amp;article=' + id + '"'));
+  assert.ok(response.includes('href="https://hesabkesh.ir/articles/' + id.slice(8) + '"'));
   assert.equal([...response.matchAll(/<article\b/g)].length, 1, 'serve only the selected article');
   assert.equal([...response.matchAll(/<h1\b/g)].length, 1);
   assert.ok(response.includes('<h1 id="' + id + '-title">' + title + '</h1>'));
@@ -36,7 +36,7 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.equal(schemas.length, 1);
   assert.equal(schemas[0]['@type'], 'Article');
   assert.equal(schemas[0].headline, title);
-  assert.equal(schemas[0].mainEntityOfPage, 'https://hesabkesh.ir/?tab=articles&article=' + id);
+  assert.equal(schemas[0].mainEntityOfPage, 'https://hesabkesh.ir/articles/' + id.slice(8));
   assert.equal(schemas[0].author.name, 'حساب‌کش');
   assert.equal(schemas[0].author.url, 'https://hesabkesh.ir/about#about-team');
   assert.match(schemas[0].dateModified, /^\d{4}-\d{2}-\d{2}$/);
@@ -45,7 +45,7 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.ok(schemas[0].description.length < 170, 'use a dedicated, concise article summary');
   assert.ok(!/<script[^>]+src=/.test(response), 'article pages do not load calculator scripts');
   assert.ok(response.includes('<a href="/">محاسبه‌گر</a>'));
-  assert.ok(response.includes('href="/?tab=articles"'));
+  assert.ok(response.includes('href="/articles"'));
   assert.ok(!response.includes('noindex'));
   articleBodies.add(response.split('<body')[1]);
 }

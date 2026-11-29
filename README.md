@@ -5,7 +5,7 @@ The Persian-language static calculator ([hesabkesh](https://hesabkesh.ir)) and P
 ## Website and project layout
 
 - `hesabkesh/index.html`: calculator UI, article summaries, expandable full articles and MathML formulas. No build step.
-- `hesabkesh/app.js`, `base.css`, and `warm.css`: shared calculator interactions and styles, loaded as cacheable assets.
+- `hesabkesh/app.js`, `experience.js`, `warm.js`, and the tool modules: editable browser sources. `browser.js` is their committed, cacheable deployment asset; `base.css` and `warm.css` supply styles.
 - `hesabkesh/about.html`: About/contact page, served at `/about` in production.
 - `hesabkesh/calc.js`: shared browser/nginx njs calculation code. Installment schedules use bisection; bank-loan cashflows use Newton-style iteration.
 - `hesabkesh/og.js` and `hesabkesh/pages.js`: server-rendered landing pages and link previews. See `hesabkesh.nginx.conf` for nginx with njs.
@@ -353,6 +353,8 @@ node tests/accessibility.mjs
 node tests/seo-pages.mjs
 node tests/url-state.mjs
 node tests/article-previews.mjs
+node tests/article-routes.mjs
+node tests/browser-asset.mjs
 node tests/seo-maintenance.mjs
 ```
 
@@ -368,12 +370,12 @@ When adding a landing page, also update the trailing-slash redirect in
 `hesabkesh.nginx.conf`. `tests/seo-pages.mjs` verifies those routes alongside
 the rendered headings, metadata, structured data, sitemap and internal links.
 
-Direct article links (`/?tab=articles&article=article-effective-rate`, for example)
+Direct article links (`/articles/effective-rate`, for example)
 are rendered as individual article documents by `og.js`. The complete article is
 visible without JavaScript, with its own H1, canonical URL, Article structured
 data, and ordinary links back to the calculator and related articles. Article
 content continues to live in the cards in `index.html`; add each article URL to
-the sitemap. A plain static server retains the existing article tab behavior.
+the sitemap. `/articles` serves a directory without JavaScript. Old query article URLs permanently redirect to the clean routes, preserving any extra input parameters. A plain static server retains the existing article tab behavior through rewritten local links.
 
 Search Console may exclude HTTP, `/index.html`, trailing-slash, and query-state
 variants because they redirect or declare the main page as canonical. JavaScript
@@ -382,7 +384,12 @@ can render the calculators. Neither category requires forcing those URLs into
 the index.
 
 After modifying JavaScript or CSS, run `node scripts/refresh-asset-versions.mjs`
-to refresh the content-based URL versions in HTML and module imports. This
+to regenerate the committed `hesabkesh/browser.js` and refresh the content-based
+URL versions in HTML and module imports. The browser loads one deferred script
+with the calculation and UI dependencies included. The source modules remain
+separate, and nginx njs continues to import the original `calc.js`. The packager
+in `scripts/build-browser.mjs` supports this repository’s fixed module syntax
+and rejects unsupported imports/exports; it is not a general JavaScript bundler. This
 utility uses Node built-ins and is not required to serve or run the site.
 The nginx configuration caches static assets for one hour and keeps dynamic
 calculator responses outside that cache policy. Deploy the new asset files

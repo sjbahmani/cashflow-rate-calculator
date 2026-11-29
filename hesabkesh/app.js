@@ -443,6 +443,13 @@ function openArticlePermalink(event, link) {
   // Preserve native open-in-new-tab behavior for modified clicks.
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
+  // Keep the current calculator and inputs available when opening a guide.
+  const path = new URL(link.href, location.href).pathname;
+  if (path.startsWith('/articles/')) {
+    history.pushState(null, '', '#' + 'article-' + path.slice('/articles/'.length));
+    restoreArticleFromHash();
+    return;
+  }
   history.pushState(null, '', link.href);
   restoreArticleFromHash();
 }

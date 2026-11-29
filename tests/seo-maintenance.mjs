@@ -12,15 +12,22 @@ const template=read('index.html');
 const context=vm.createContext({fs:{readFileSync:path=>read(path.endsWith('/about.html')?'about.html':'index.html')},calc,pages});
 vm.runInContext(read('og.js').replace(/^import .*;$/gm,'').replace('export default { page };',''),context);
 const articleIds=[...template.matchAll(/<article class="card article-card" id="([^"]+)"/g)].map(m=>m[1]);
-const urls=['/',...Object.keys(pages),'/about',...articleIds.map(id=>'/?tab=articles&article='+id)];
+const urls=['/',...Object.keys(pages),'/about','/articles',...articleIds.map(id=>'/articles/'+id.slice(8))];
 for(const uri of urls){
  const url=new URL(uri,'https://hesabkesh.ir');let html;
  context.page({uri:url.pathname,args:Object.fromEntries(url.searchParams),variables:{document_root:'.',request_uri:uri},headersOut:{},return(status,body){assert.equal(status,200);html=body;},error:assert.fail});
+ const headings=[...html.matchAll(/<h[1-6]\b[^>]*>([\s\S]*?)<\/h[1-6]>/g)]
+  .map(m=>m[1].replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim());
+ assert.equal(new Set(headings).size,headings.length,'duplicate heading text on '+uri);
+ const scripts=[...html.matchAll(/<script\b[^>]*src="([^"]+)"/g)].map(m=>m[1]);
+ if(uri==='/' || Object.hasOwn(pages,uri)) {
+  assert.equal(scripts.length,1,'calculator should load one browser asset');
+  assert.match(scripts[0],/browser\.js\?v=/);
+ } else assert.equal(scripts.length,0,'content pages do not load calculator JavaScript');
  for(const [,href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
   const target=new URL(href.replaceAll('&amp;','&'),url);
-  if(target.origin!==url.origin || !target.searchParams.has('article'))continue;
-  assert.equal(target.pathname,'/','article links must use the canonical root path');
-  assert.equal(target.searchParams.get('tab'),'articles');
+  if(target.origin!==url.origin)continue;
+  assert.equal(target.search, '', 'internal navigation must use clean URLs: '+href);
  }
  for(const [,asset,token] of html.matchAll(/(?:src|href)="\.\/([a-z0-9-]+\.(?:css|js))\?v=([^"]+)"/g)){
   const expected=createHash('sha256').update(fs.readFileSync(new URL(asset,root))).digest('hex').slice(0,10);
@@ -28,6 +35,8 @@ for(const uri of urls){
  }
  assert.ok(html.includes('دربارهٔ حساب‌کش') || uri==='/about');
 }
+const bundleCheck=spawnSync(process.execPath,['scripts/build-browser.mjs','--check'],{encoding:'utf8'});
+assert.equal(bundleCheck.status,0,bundleCheck.stderr);
 for(const name of fs.readdirSync(root).filter(n=>n.endsWith('.js'))){
  const check=spawnSync('node',['--check',new URL(name,root).pathname],{encoding:'utf8'});assert.equal(check.status,0,check.stderr);
  for(const [,dep,token] of read(name).matchAll(/from\s+['"]\.\/([a-z0-9-]+\.js)\?v=([^'"]+)['"]/g)){

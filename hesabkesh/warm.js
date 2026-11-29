@@ -37,7 +37,8 @@ document.addEventListener('DOMContentLoaded', () => {
   for (const prefix of ['inst', 'loan']) {
     const card = document.getElementById(prefix + '-result');
     const title = document.createElement('h2');
-    title.className = 'receipt-title'; title.textContent = 'صورت‌حساب واقعی';
+    title.className = 'receipt-title';
+    title.textContent = prefix === 'inst' ? 'صورت‌حساب خرید یا وام با قسط مشخص' : 'صورت‌حساب وام بانکی';
     const rate = document.getElementById(prefix + '-r-apr').closest('.result-row');
     rate.classList.add('receipt-rate');
     card.prepend(rate); card.prepend(title);

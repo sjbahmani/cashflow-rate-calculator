@@ -135,7 +135,7 @@
     <nav class="tabs" aria-label="بخش‌های حساب‌کش">
       <button class="tab-btn active" type="button" data-tab="installment" aria-pressed="true" aria-controls="panel-installment panel-loan" onclick="returnToCalculator()">محاسبه‌گر</button>
       <button class="tab-btn" type="button" data-tab="articles" aria-pressed="false" aria-controls="panel-articles" onclick="switchTab('articles')">مقالات</button>
-      <a href="/?tab=articles&amp;article=article-rate-guide#article-rate-guide" onclick="openRateGuideArticle(); return false">راهنما</a>
+      <a href="/articles/rate-guide" onclick="openRateGuideArticle(); return false">راهنما</a>
     </nav>
   </header>
   <main id="main-content" tabindex="-1">
@@ -314,7 +314,7 @@
         <div class="verdict-title" id="inst-verdict-title">—</div>
         <div class="verdict-lead" id="inst-verdict-lead">—</div>
       </div>
-      <h3>جزئیات عددی</h3>
+      <h3>جزئیات عددی خرید یا وام با قسط مشخص</h3>
       <div class="result-row"><span class="label" id="inst-r-cash-label">قیمت نقدی</span><span class="value" id="inst-r-cash">—</span></div>
       <div class="result-row"><span class="label" id="inst-r-down-label">پیش‌پرداخت</span><span class="value" id="inst-r-down">—</span></div>
       <div class="result-row"><span class="label" id="inst-r-principal-label">مبلغی که عملاً تأمین مالی می‌شود</span><span class="value" id="inst-r-principal">—</span></div>
@@ -325,12 +325,12 @@
       <div class="result-row"><span class="label">مبلغ اضافه‌پرداخت</span><span class="value big" id="inst-r-extra">—</span></div>
       <div class="result-row"><span class="label" id="inst-r-pct-label">درصد اضافه از قیمت نقدی</span><span class="value" id="inst-r-pct">—</span></div>
       <div class="result-row"><span class="label">نرخ بهره ماهانه</span><span class="value apr" id="inst-r-monthly">—</span></div>
-      <div class="result-row"><span class="label"><a class="ear-article-link" href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">— روی مبلغ اعتبار</span></span><span class="value apr" id="inst-r-apr">—</span></div>
+      <div class="result-row"><span class="label"><a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> <span style="font-weight:400;font-size:0.8rem;color:var(--muted)">— روی مبلغ اعتبار</span></span><span class="value apr" id="inst-r-apr">—</span></div>
       <div class="verdict" id="inst-verdict"></div>
     </div>
 
     <div class="explainer">
-      <strong><a class="ear-article-link" href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه چیست؟</a></strong><br>
+      <strong><a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه چیست؟</a></strong><br>
       نرخ مؤثر سالانه از مبلغ اعتبار و زمان‌بندی بازپرداخت‌ها به دست می‌آید و هزینه اعتبار را با اثر مرکب در مقیاس یک سال نشان می‌دهد. این عدد با درصد اضافه‌پرداخت کل فرق دارد و تورم از آن کسر نشده است. برای مقایسه پیشنهادها، آن را کنار مجموع اضافه‌پرداخت و توان پرداخت قسط ببینید.
     </div>
     </div><!-- /receipt-column -->
@@ -429,7 +429,7 @@
         <div class="verdict-title" id="loan-verdict-title">—</div>
         <div class="verdict-lead" id="loan-verdict-lead">—</div>
       </div>
-      <h3>جزئیات عددی</h3>
+      <h3>جزئیات عددی وام بانکی</h3>
       <div class="result-row"><span class="label">مبلغ وام</span><span class="value" id="loan-r-amount">—</span></div>
       <div class="result-row" id="loan-r-grace-row" style="display:none"><span class="label" id="loan-r-grace-label">دوره تنفس</span><span class="value" id="loan-r-grace">—</span></div>
       <div class="result-row" id="loan-r-grace-payment-row" style="display:none"><span class="label">پرداخت در دوره تنفس</span><span class="value" id="loan-r-grace-payment">—</span></div>
@@ -437,7 +437,7 @@
       <div class="result-row"><span class="label">مجموع پرداخت</span><span class="value" id="loan-r-total">—</span></div>
       <div class="result-row"><span class="label">مبلغ اضافه‌پرداخت (سود)</span><span class="value big" id="loan-r-extra">—</span></div>
       <div class="result-row"><span class="label">نرخ بهره ماهانه</span><span class="value apr" id="loan-r-monthly">—</span></div>
-      <div class="result-row"><span class="label"><a class="ear-article-link" href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ سود مؤثر سالانه</a></span><span class="value apr" id="loan-r-apr">—</span></div>
+      <div class="result-row"><span class="label"><a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ سود مؤثر سالانه</a></span><span class="value apr" id="loan-r-apr">—</span></div>
       <div class="verdict" id="loan-verdict"></div>
     </div>
 
@@ -543,7 +543,7 @@
     <p class="articles-intro">خواندنی‌های کوتاه درباره هزینه واقعی قسط و وام.</p>
 
     <article class="card article-card" id="article-rate-guide" aria-labelledby="article-rate-guide-title" data-description="راهنمای نرخ مرجع حساب‌کش، برچسب‌های هزینه و بازده و تفاوت نرخ مؤثر با تورم؛ همراه با منابع و محدودیت‌های مقایسه." data-author="حساب‌کش" data-modified="2026-11-29">
-      <h2 id="article-rate-guide-title" tabindex="-1"><a href="/?tab=articles&amp;article=article-rate-guide#article-rate-guide" onclick="openArticlePermalink(event, this)">نرخ مرجع، برچسب‌های مقایسه و اثر تورم</a></h2>
+      <h2 id="article-rate-guide-title" tabindex="-1"><a href="/articles/rate-guide" onclick="openArticlePermalink(event, this)">نرخ مرجع، برچسب‌های مقایسه و اثر تورم</a></h2>
       <p class="article-byline">نوشتهٔ حساب‌کش؛ منابع نرخ و تورم در پایان راهنما آمده‌اند. <a href="/about#about-team">دربارهٔ تهیه‌کننده</a></p>
       <p class="article-date">آخرین ویرایش متن: <time datetime="2026-11-29">۲۰۲۶/۱۱/۲۹</time></p>
       <p class="article-meta">همراه با منابع نرخ بانکی و آمار تورم</p>
@@ -608,7 +608,7 @@
     </article>
 
     <article class="card article-card" id="article-effective-rate" aria-labelledby="article-effective-rate-title" data-description="نرخ مؤثر سالانه چیست؟ تفاوت آن با سود کل و نرخ اسمی را با مثال اقساط، فرمول جریان نقدی و توضیح اثر زمان پرداخت‌ها بخوانید." data-author="حساب‌کش" data-modified="2026-11-29">
-      <h2 id="article-effective-rate-title" tabindex="-1"><a href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openArticlePermalink(event, this)">نرخ مؤثر سالانه چیست و چرا هزینه واقعی قسط را بهتر نشان می‌دهد؟</a></h2>
+      <h2 id="article-effective-rate-title" tabindex="-1"><a href="/articles/effective-rate" onclick="openArticlePermalink(event, this)">نرخ مؤثر سالانه چیست و چرا هزینه واقعی قسط را بهتر نشان می‌دهد؟</a></h2>
       <p class="article-byline">نوشته و مثال‌های آموزشی: حساب‌کش؛ منابع فرمول‌ها در پایان مقاله آمده‌اند. <a href="/about#about-team">دربارهٔ تهیه‌کننده</a></p>
       <p class="article-date">آخرین ویرایش متن: <time datetime="2026-11-29">۲۰۲۶/۱۱/۲۹</time></p>
       <p>
@@ -821,7 +821,7 @@
     </article>
 
     <article class="card article-card" id="article-installment-impact" aria-labelledby="article-installment-impact-title" data-description="خرید قسطی چه اثری بر بودجه ماهانه دارد؟ خلاصه مقاله نوشدارو همراه با توضیحات حساب‌کش درباره هزینه اعتبار و توان بازپرداخت." data-author="حساب‌کش" data-modified="2026-11-29">
-      <h2 id="article-installment-impact-title"><a href="/?tab=articles&amp;article=article-installment-impact#article-installment-impact" onclick="openArticlePermalink(event, this)">خرید قسطی؛ آسودگی امروز، فشار فردا؟</a></h2>
+      <h2 id="article-installment-impact-title"><a href="/articles/installment-impact" onclick="openArticlePermalink(event, this)">خرید قسطی؛ آسودگی امروز، فشار فردا؟</a></h2>
       <p class="article-byline">خلاصه و توضیحات: حساب‌کش؛ مقالهٔ مرجع: نوشدارو، با پیوند به متن اصلی در پایان. <a href="/about#about-team">دربارهٔ تهیه‌کننده</a></p>
       <p class="article-date">آخرین ویرایش متن: <time datetime="2026-11-29">۲۰۲۶/۱۱/۲۹</time></p>
       <p>
@@ -847,17 +847,17 @@
   </section>
 
   <section class="learning" id="learning" aria-labelledby="learning-title">
-    <div class="learning-heading"><h2 id="learning-title">خواندنی‌های حساب‌کش</h2><a href="/?tab=articles" onclick="switchTab('articles'); return false">همهٔ مقالات ←</a></div>
+    <div class="learning-heading"><h2 id="learning-title">راهنماهای محاسبه هزینه اعتبار</h2><a href="/articles" onclick="switchTab('articles'); return false">همهٔ مقالات ←</a></div>
     <div class="learning-grid">
-      <a href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false"><h3>نرخ مؤثر سالانه چیست؟ <span aria-hidden="true">↗</span></h3></a>
-      <a href="/?tab=articles&amp;article=article-rate-guide#article-rate-guide" onclick="openRateGuideArticle(); return false"><h3>نرخ مرجع، تگ‌ها و اثر تورم <span aria-hidden="true">↗</span></h3></a>
+      <a href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false"><h3>نرخ مؤثر سالانه چیست؟ <span aria-hidden="true">↗</span></h3></a>
+      <a href="/articles/rate-guide" onclick="openRateGuideArticle(); return false"><h3>نرخ مرجع، تگ‌ها و اثر تورم <span aria-hidden="true">↗</span></h3></a>
     </div>
   </section>
 
   <section class="seo-content" aria-labelledby="seo-title">
     <details class="footer-disclosure about-calculator">
       <summary>دربارهٔ محاسبه‌گر</summary>
-      <h2 id="seo-title">محاسبه سود وام و خرید اقساطی</h2>
+      <h2 id="seo-title">هزینه واقعی وام و خرید قسطی را چگونه بسنجیم؟</h2>
     <p>
       این محاسبه‌گر کمک می‌کند قبل از گرفتن وام، خرید اعتباری یا انتخاب یک طرح اقساطی، مجموع هزینه و نرخ مؤثر سالانه را ببینید. نرخ مؤثر سالانه در این ابزار، پیش از تعدیل با تورم محاسبه می‌شود.
       با وارد کردن قیمت نقدی، مبلغ قسط، تعداد اقساط و پیش‌پرداخت، می‌توانید اضافه‌پرداخت، نرخ بهره ماهانه و نرخ مؤثر سالانه را محاسبه کنید.
@@ -877,7 +877,7 @@
       <article class="seo-item">
         <h3>چرا نرخ مؤثر سالانه مهم است؟</h3>
         <p>
-          نرخ اعلامی همیشه تصویر کامل نمی‌دهد. <a class="ear-article-link" href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> هزینه وام را در مقیاس سالانه نشان می‌دهد و کمک می‌کند دو پیشنهاد با مدت، قسط یا پیش‌پرداخت متفاوت را منصفانه‌تر مقایسه کنید.
+          نرخ اعلامی همیشه تصویر کامل نمی‌دهد. <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> هزینه وام را در مقیاس سالانه نشان می‌دهد و کمک می‌کند دو پیشنهاد با مدت، قسط یا پیش‌پرداخت متفاوت را منصفانه‌تر مقایسه کنید.
         </p>
       </article>
       <article class="seo-item">
@@ -902,7 +902,7 @@
       <details>
         <summary>نرخ مؤثر سالانه چیست؟</summary>
         <p>
-          <a class="ear-article-link" href="/?tab=articles&amp;article=article-effective-rate#article-effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> هزینه واقعی وام یا خرید قسطی را در مقیاس یک سال نشان می‌دهد. این نرخ از مبلغ اعتبار و زمان پرداخت‌ها به دست می‌آید، اثر مرکب را لحاظ می‌کند و هنوز از تورم تعدیل نشده است.
+          <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> هزینه واقعی وام یا خرید قسطی را در مقیاس یک سال نشان می‌دهد. این نرخ از مبلغ اعتبار و زمان پرداخت‌ها به دست می‌آید، اثر مرکب را لحاظ می‌کند و هنوز از تورم تعدیل نشده است.
         </p>
       </details>
       <details>
@@ -956,19 +956,6 @@
 
 </div><!-- /container -->
 
-<script type="module">
-  // Module scripts run before DOMContentLoaded, so the handlers below see these globals.
-  import calc from './calc.js?v=6d6f4b8171';
-  import {formatPaymentLines} from './number-display.js?v=7688f3b7f2';
-  window.formatPaymentLines = formatPaymentLines;
-  import prepareStaticPages from './static-pages.js?v=ae49aaf637';
-  prepareStaticPages();
-  window.calc = calc;
-  Object.assign(window, calc);
-</script>
-<script src="./app.js?v=addd72d8b8"></script>
-<script src="./experience.js?v=9d5111cf25"></script>
-<script src="./warm.js?v=5bd70bfa38"></script>
-<script type="module" src="./more-tools.js?v=dd6be4aca5"></script>
+<script defer src="./browser.js?v=f9bddf7143"></script>
 </body>
 </html>

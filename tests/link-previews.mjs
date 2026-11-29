@@ -93,7 +93,7 @@ for (const args of resultCases) {
 const invalid = render('/', { cash: '30000000', pmt: '0', n: '10' });
 assert.equal(meta(invalid.body, 'name', 'twitter:title'), meta(home.body, 'name', 'twitter:title'));
 console.log('Passed: installment, loan, percentage-profit, variable-payment, and zero-interest previews put the calculated rate first; invalid inputs keep the default preview.');
-const article = render('/', { tab: 'articles', article: 'article-effective-rate' });
+const article = render('/articles/effective-rate');
 checkPreview(article.body, { url: article.url, type: 'article' });
 assert.ok(meta(article.body, 'property', 'og:title').includes('نرخ مؤثر سالانه'));
 console.log('Passed: calculated results and articles retain their specific text and the shared social image.');

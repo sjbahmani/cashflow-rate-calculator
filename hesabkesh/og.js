@@ -126,8 +126,10 @@ function articlePreview(html, id) {
 // Article URLs must serve an article document, rather than another copy of the
 // calculator that only changes its title and opens a tab after JavaScript loads.
 function renderArticle(html, article) {
-  const url = SITE + '/?tab=articles&article=' + article.id;
+  const url = SITE + '/articles/' + article.id.slice(8);
   let head = html.slice(0, html.indexOf('</head>'));
+  head = head.replace(/href="([^"]+)"/g, (match, target) =>
+    /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(target) ? match : 'href="/' + target.replace(/^\.\//, '') + '"');
   head = fill(head, /(<title>)[^<]*(<\/title>)/, escapeAttr(article.title + ' | حساب‌کش'));
   head = setMeta(head, 'name', 'description', article.description);
   head = setPreview(head, article.title, article.description, url);
@@ -147,7 +149,7 @@ function renderArticle(html, article) {
   head += '\n<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>\n</head>';
   const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
     .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب‌کش">' +
-      '<a href="/">محاسبه‌گر</a><a href="/?tab=articles">همهٔ مقالات</a></nav>');
+      '<a href="/">محاسبه‌گر</a><a href="/articles">همهٔ مقالات</a></nav>');
   const content = article.content
     .replace(/<h2([^>]*)>[\s\S]*?<\/h2>/, () => '<h1 id="' + article.id + '-title">' + escapeAttr(article.title) + '</h1>')
     .replace(/<details class="article-details">/g, '<details class="article-details" open>');
@@ -157,7 +159,7 @@ function renderArticle(html, article) {
     const id = card.match(/ id="([^"]+)"/)[1];
     if (id === article.id) return;
     const other = articlePreview(html, id);
-    if (other) related.push('<li><a href="/?tab=articles&amp;article=' + id + '">' + escapeAttr(other.title) + '</a></li>');
+    if (other) related.push('<li><a href="/articles/' + id.slice(8) + '">' + escapeAttr(other.title) + '</a></li>');
   });
   const footer = html.match(/<footer class="site-footer">[\s\S]*?<\/footer>/)[0];
   return head + '\n<body data-rendered="server" class="article-page">' +
@@ -168,6 +170,25 @@ function renderArticle(html, article) {
     footer + '</div></body></html>';
 }
 
+function renderArticleIndex(html) {
+  // Reuse the article shell so the directory also works without JavaScript.
+  const cards = html.match(/<article class="card article-card" id="[^"]+"[\s\S]*?<\/article>/g) || [];
+  const items = cards.map(card => {
+    const article = articlePreview(html, card.match(/ id="([^"]+)"/)[1]);
+    return '<section><h2><a href="/articles/' + article.id.slice(8) + '">' + escapeAttr(article.title) +
+      '</a></h2><p>' + escapeAttr(article.description) + '</p></section>';
+  });
+  let output = renderArticle(html, {
+    id: 'article-index', title: 'مقالات و راهنماهای حساب‌کش',
+    description: 'راهنماهای محاسبه سود وام، نرخ مؤثر سالانه و هزینه خرید اقساطی.',
+    content: '<article class="article-card"><h2>مقالات و راهنماهای حساب‌کش</h2>' + items.join('') + '</article>'
+  });
+  output = output.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
+    .replace(/<nav class="article-related"[\s\S]*?<\/nav>/, '')
+    .replace(/https:\/\/hesabkesh\.ir\/articles\/index/g, SITE + '/articles');
+  return setMeta(output, 'property', 'og:type', 'website');
+}
+
 function page(r) {
   if (r.uri === '/about') {
     r.headersOut['Content-Type'] = 'text/html';
@@ -175,7 +196,8 @@ function page(r) {
     return;
   }
   const landing = Object.prototype.hasOwnProperty.call(pages, r.uri) ? pages[r.uri] : null;
-  if (r.uri !== '/' && !landing) {
+  const articleRoute = r.uri.match(/^\/articles\/([a-z-]+)$/);
+  if (r.uri !== '/' && r.uri !== '/articles' && !articleRoute && !landing) {
     r.return(404);
     return;
   }
@@ -184,7 +206,23 @@ function page(r) {
   if (landing) html = applyLanding(html, r.uri, landing);
   html = html.replace(/<body(?=[ >])/, '<body data-rendered="server"');
 
-  const article = articlePreview(html, r.args.article);
+  const article = articlePreview(html, articleRoute ? 'article-' + articleRoute[1] : r.args.article);
+  if (article && !articleRoute) {
+    const extras = Object.keys(r.args).filter(key => key !== 'article' && !(key === 'tab' && r.args.tab === 'articles'))
+      .map(key => encodeURIComponent(key) + '=' + encodeURIComponent(r.args[key]));
+    r.return(301, '/articles/' + article.id.slice(8) + (extras.length ? '?' + extras.join('&') : ''));
+    return;
+  }
+  if (articleRoute && !article) { r.return(404); return; }
+  if (r.uri === '/articles' || (r.args.tab === 'articles' && Object.keys(r.args).length === 1)) {
+    if (r.uri !== '/articles') {
+      r.return(301, '/articles');
+    } else {
+      r.headersOut['Content-Type'] = 'text/html';
+      r.return(200, renderArticleIndex(html));
+    }
+    return;
+  }
   if (article) {
     r.headersOut['Content-Type'] = 'text/html';
     r.return(200, renderArticle(html, article));

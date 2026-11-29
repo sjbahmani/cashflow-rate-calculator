@@ -41,9 +41,9 @@ assert.equal(descriptions.size, titles.size);
 assert.equal(headings.size, titles.size);
 const articleIds = [...template.matchAll(/<article class="card article-card" id="([^"]+)"/g)].map(m => m[1]);
 for (const id of articleIds) {
-  assert.ok(sitemap.includes('<loc>https://hesabkesh.ir/?tab=articles&amp;article=' + id + '</loc>'));
+  assert.ok(sitemap.includes('<loc>https://hesabkesh.ir/articles/' + id.slice(8) + '</loc>'));
 }
-assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 2 + articleIds.length);
+assert.equal([...sitemap.matchAll(/<loc>/g)].length, titles.size + 3 + articleIds.length);
 let aboutResponse;
 context.page({ uri: '/about', args: {}, headersOut: {}, variables: { document_root: '.' },
   return(status, body) { assert.equal(status, 200); aboutResponse = body; } });
