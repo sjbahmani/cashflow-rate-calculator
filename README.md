@@ -383,6 +383,15 @@ resources may be crawled without being indexed; keep them crawlable so Google
 can render the calculators. Neither category requires forcing those URLs into
 the index.
 
+Nginx explicitly sends `X-Robots-Tag: noindex` for JavaScript resources, including
+versioned URLs such as `/calc.js?v=...`. This excludes scripts themselves from
+search results while leaving them accessible for page rendering. It does not
+apply to HTML pages or images. Keep scripts out of the sitemap and do not block
+them in `robots.txt`. Search Console may eventually classify these resources as
+excluded by `noindex`; the goal is indexing the content pages, not eliminating
+every excluded URL. Deploy the nginx configuration and reload nginx for this
+header to take effect.
+
 After modifying JavaScript or CSS, run `node scripts/refresh-asset-versions.mjs`
 to regenerate the committed `hesabkesh/browser.js` and refresh the content-based
 URL versions in HTML and module imports. The browser loads one deferred script
