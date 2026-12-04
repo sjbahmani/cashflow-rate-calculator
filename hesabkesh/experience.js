@@ -78,15 +78,18 @@ function invalidateReceipt(prefix) {
 }
 function errorField(prefix) {
   if (prefix === 'loan') {
-    if (!v('loan-amount')) return 'loan-amount';
-    const rate = document.getElementById('loan-rate').value;
-    if (!rate || v('loan-rate') < 0 || v('loan-rate') > 300) return 'loan-rate';
+    const amount = v('loan-amount');
+    if (!Number.isFinite(amount) || amount <= 0) return 'loan-amount';
+    const rate = v('loan-rate');
+    if (!Number.isFinite(rate) || rate < 0 || rate > 300) return 'loan-rate';
     const months = v('loan-n');
     if (months < 1 || months > 360 || Math.floor(months) !== months) return 'loan-n';
     return 'loan-grace';
   }
-  if (!v('inst-cash')) return 'inst-cash';
-  if (v('inst-down') >= v('inst-cash')) return 'inst-down';
+  const cash = v('inst-cash');
+  if (!Number.isFinite(cash) || cash <= 0) return 'inst-cash';
+  const down = v('inst-down');
+  if (!Number.isFinite(down) || down < 0 || down >= cash) return 'inst-down';
   if (instEntryMode === 'store') {
     const months = v('inst-store-n');
     if (months < 1 || months > 360 || Math.floor(months) !== months) return 'inst-store-n';

@@ -10,6 +10,18 @@ const COMPARISON_BENCHMARK = {
 function toPersian(s) {
   return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 }
+function normalizeNumberInput(value) {
+  return String(value)
+    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+    .replace(/[\s\u200e\u200f\u061c٬,]/g, '')
+    .replace(/٫/g, '.')
+    .replace(/−/g, '-');
+}
+function parseNumberInput(value) {
+  const raw = normalizeNumberInput(value);
+  return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+}
 function fmt(n) {
   if (n === null || isNaN(n)) return '—';
   const r = Math.round(n);
@@ -19,24 +31,6 @@ function fmt(n) {
 function fmtPct(n) {
   if (isNaN(n) || !isFinite(n)) return '—';
   return toPersian(n.toFixed(1)).replace('.', '٫') + '٪';
-}
-
-// Newton-Raphson to solve for monthly rate given PV, PMT, N
-function solveRate(pv, pmt, n) {
-  if (pmt <= 0 || pv <= 0 || n <= 0) return NaN;
-  // Total paid vs principal — if no interest, return 0
-  if (Math.abs(pmt * n - pv) < 0.01) return 0;
-  let r = 0.01; // initial guess: 1% per month
-  for (let i = 0; i < 200; i++) {
-    const f  = pv * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1) - pmt;
-    const df = pv * (Math.pow(1+r,n)*(1 + r*n) - Math.pow(1+r,n+1) + 1) /
-               Math.pow(Math.pow(1+r,n)-1, 2);
-    const r2 = r - f/df;
-    if (Math.abs(r2 - r) < 1e-10) { r = r2; break; }
-    r = r2;
-    if (r <= 0) r = 1e-6;
-  }
-  return r;
 }
 
 function aprFromMonthly(r) {
@@ -116,8 +110,7 @@ function solveAnnualEffectiveVariable(pv, payments, firstPaymentNow) {
 // Solve the effective annual rate from the full cash flow.
 function solveAnnualEffectiveWithGrace(pv, gracePmt, graceN, payment, repayN) {
   if (graceN === 0) {
-    const r = solveRate(pv, payment, repayN);
-    return aprFromMonthly(r);
+    return solveAnnualEffectiveVariable(pv, new Array(repayN).fill(payment), false);
   }
   // Newton-Raphson on NPV of all cash flows = PV
   // NPV(r) = sum(gracePmt/(1+r)^t, t=1..graceN) + sum(payment/(1+r)^t, t=graceN+1..graceN+repayN) - pv = 0
@@ -158,8 +151,11 @@ function installment(inp) {
   const isLoan = inp.kind === 'loan';
   const w = INST_WORDS[isLoan ? 'loan' : 'purchase'];
 
-  if (!cash) {
-    return { error: `لطفاً ${w.cash} را وارد کنید.` };
+  if (!isFinite(cash) || cash <= 0) {
+    return { error: `${w.cash} باید عددی بزرگ‌تر از صفر باشد.` };
+  }
+  if (!isFinite(down) || down < 0) {
+    return { error: `${w.down} باید عددی صفر یا بیشتر باشد.` };
   }
   if (down >= cash) {
     return { error: `${w.down} نمی‌تواند بیشتر یا مساوی ${w.cash} باشد.` };
@@ -206,7 +202,7 @@ function installment(inp) {
   } else {
     payment = inp.payment;
     n = inp.n;
-    if (!payment || !n) {
+    if (!isFinite(payment) || payment <= 0 || !n) {
       return { error: 'لطفاً مبلغ قسط و تعداد اقساط را وارد کنید.' };
     }
     if (n < 1 || n > 360 || Math.floor(n) !== n) {
@@ -252,14 +248,17 @@ function loan(inp) {
   if (!amount || !isFinite(rateAnn) || !n) {
     return { error: 'لطفاً مبلغ وام، نرخ سود، و مدت وام را وارد کنید.' };
   }
+  if (!isFinite(amount) || amount < 0) {
+    return { error: 'مبلغ وام باید عددی بزرگ‌تر از صفر باشد.' };
+  }
   if (rateAnn < 0 || rateAnn > 300) {
     return { error: 'نرخ سود باید از صفر تا ۳۰۰ درصد باشد.' };
   }
   if (n < 1 || n > 360 || Math.floor(n) !== n) {
-    return { error: 'مدت وام باید بین ۱ تا ۳۶۰ ماه باشد.' };
+    return { error: 'مدت وام باید به ماه کامل و بین ۱ تا ۳۶۰ ماه باشد.' };
   }
   if (grace < 0 || grace >= n || Math.floor(grace) !== grace) {
-    return { error: 'دوره تنفس باید کمتر از مدت کل وام باشد.' };
+    return { error: 'دوره تنفس باید به ماه کامل وارد شود و کمتر از مدت کل وام باشد.' };
   }
 
   if (rateAnn === 0) {
@@ -328,6 +327,8 @@ export default {
   COMPARISON_BENCHMARK,
   benchmarkProfile,
   toPersian,
+  normalizeNumberInput,
+  parseNumberInput,
   fmt,
   fmtPct,
   monthlyFromAnnualEffective,

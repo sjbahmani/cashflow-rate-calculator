@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import {compound,investmentReturn} from '../hesabkesh/investment-math.js';
-import {formatNumberInput,parseNumberInput} from '../hesabkesh/number-display.js';
+import {formatNumberInput} from '../hesabkesh/number-display.js';
+import calc from '../hesabkesh/calc.js';
+
+const {parseNumberInput} = calc;
 import {parseSolarDate,solarDate} from '../hesabkesh/tools-dates.js';
 assert.equal(parseNumberInput(formatNumberInput('-1000','money')),-1000);
 assert.equal(parseNumberInput(formatNumberInput('1.5','count')),1.5);

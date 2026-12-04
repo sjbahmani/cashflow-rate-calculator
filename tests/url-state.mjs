@@ -26,7 +26,7 @@ function restore(search, preset = '') {
     'setSelectIfValid', 'switchTab', 'selectMoreTool', 'calcInstallment', 'calcLoan']) {
     context[name] = (...args) => { calls[name] = args; };
   }
-  vm.runInNewContext(html.match(/function toEn\(s\) \{[\s\S]*?\n\}/)[0] + '\n' + source + '\nrestoreFromUrl();', context);
+  vm.runInNewContext(source + '\nrestoreFromUrl();', context);
   assert.equal(context.restoringState, false);
   return { fields, calls };
 }

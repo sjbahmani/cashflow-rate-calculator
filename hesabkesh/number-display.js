@@ -20,8 +20,3 @@ export function formatNumberInput(value, kind) {
 export function formatPaymentLines(value) {
   return String(value).split('\n').map(line => formatNumberInput(line, 'money')).join('\n');
 }
-
-export function parseNumberInput(value) {
-  const raw = englishDigits(value).replace(/[٬,\s\u200e\u200f\u061c]/g,'').replace(/٫/g,'.').replace(/−/g,'-');
-  return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
-}

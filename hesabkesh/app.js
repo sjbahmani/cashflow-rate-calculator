@@ -4,42 +4,12 @@ function trackEvent(eventName, params = {}) {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-// Convert any mix of Persian/Latin digits to Latin, strip thousand separators
-function toEn(s) {
-  return String(s)
-    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
-    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
-    .replace(/[\s\u200e\u200f\u061c]/g, '')
-    .replace(/٬/g, '')   // Arabic thousands separator
-    .replace(/,/g, '')   // Latin thousands separator
-    .replace(/٫/g, '.'); // Arabic decimal separator
+function v(id) {
+  const value = document.getElementById(id).value;
+  return value.trim() === '' ? 0 : parseNumberInput(value);
 }
-function v(id) { return parseFloat(toEn(document.getElementById(id).value)) || 0; }
 function setFmtValue(id, value, fmtType) {
-  const el = document.getElementById(id);
-  el.value = String(value);
-  if (fmtType === 'money') applyMoneyFmt(el);
-  else if (fmtType === 'count') applyCountFmt(el);
-  else if (fmtType === 'rate') applyRateFmt(el);
-}
-
-// ── Input live formatting ────────────────────────────────────────────────────
-function applyMoneyFmt(el) {
-  const raw = toEn(el.value).replace(/[^0-9]/g, '');
-  if (!raw) { el.value = ''; return; }
-  // Use fa-IR locale for Persian digits + ٬ separators
-  el.value = parseInt(raw, 10).toLocaleString('fa-IR');
-}
-function applyCountFmt(el) {
-  const raw = toEn(el.value).replace(/[^0-9]/g, '');
-  el.value = toPersian(raw);
-}
-function applyRateFmt(el) {
-  // Allow one decimal separator (. or ٫)
-  let raw = toEn(el.value).replace(/[^0-9.]/g, '');
-  const parts = raw.split('.');
-  if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-  el.value = toPersian(raw).replace('.', '٫');
+  document.getElementById(id).value = formatNumberInput(value, fmtType);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -67,22 +37,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[data-fmt]').forEach(el => {
     if (el.closest('#panel-tools')) return;
     const fmt = el.dataset.fmt;
-    el.addEventListener('input', () => {
+    el.addEventListener('input', event => {
+      if (event.isComposing) return;
       const pos = el.selectionStart;
       const oldLen = el.value.length;
-      if (fmt === 'money') applyMoneyFmt(el);
-      else if (fmt === 'count') applyCountFmt(el);
-      else if (fmt === 'rate') applyRateFmt(el);
+      el.value = formatNumberInput(el.value, fmt);
       // Restore cursor position adjusted for added separators
       const diff = el.value.length - oldLen;
       el.setSelectionRange(pos + diff, pos + diff);
     });
     // Also format initial values
-    if (el.value) {
-      if (fmt === 'money') applyMoneyFmt(el);
-      else if (fmt === 'count') applyCountFmt(el);
-      else if (fmt === 'rate') applyRateFmt(el);
-    }
+    if (el.value) el.value = formatNumberInput(el.value, fmt);
   });
 
   ['inst-cash', 'inst-down', 'inst-store-value', 'inst-store-n', 'inst-profit-rate'].forEach(id => {
@@ -337,7 +302,10 @@ function updateStoreDerived() {
   // A lender's stated interest or total covers the installments only; the fee comes on top.
   const installmentTotal = loan ? statedTotal : statedTotal - down;
 
-  if (instEntryMode !== 'store' || !cash || (profitIsPercent() ? !document.getElementById('inst-profit-rate').value.trim() : !valueInput.value.trim()) || !n || installmentTotal <= 0) {
+  const sourceInput = profitIsPercent() ? document.getElementById('inst-profit-rate') : valueInput;
+  if (instEntryMode !== 'store' || !sourceInput.value.trim() || !Number.isFinite(cash) || cash <= 0
+      || !Number.isFinite(down) || down < 0 || down >= cash || !Number.isFinite(storeValue) || storeValue < 0
+      || !Number.isInteger(n) || n < 1 || n > 360 || installmentTotal <= 0) {
     note.classList.remove('show');
     note.textContent = '';
     return;
@@ -369,10 +337,8 @@ function toggleVariable() {
 
 function parseVarPayments() {
   const raw = document.getElementById('inst-payments-var').value;
-  return raw.split(/\n/).map(line => line.trim()).filter(line => line !== '').map(line => {
-    const number = toEn(line).replace(/،/g, '');
-    return /^\d+(\.\d+)?$/.test(number) ? Number(number) : NaN;
-  });
+  return raw.split('\n').filter(line => line.trim() !== '')
+    .map(line => parseNumberInput(line.replace(/،/g, '')));
 }
 
 function updateVarCounter() {
@@ -654,7 +620,7 @@ function calcLoan() {
   const amount     = v('loan-amount');
   const rateAnn    = v('loan-rate');
   const graceOpen  = document.getElementById('grace-panel').classList.contains('open');
-  const grace      = graceOpen ? (v('loan-grace') || 0) : 0;
+  const grace      = graceOpen ? v('loan-grace') : 0;
   const loanType   = document.getElementById('loan-type').value;
   const graceType  = document.getElementById('loan-grace-type').value;
   const n          = v('loan-n');
@@ -708,7 +674,7 @@ function calcLoan() {
 
 // ── Shareable URL state ──────────────────────────────────────────────────
 function rawNum(id) {
-  return toEn(document.getElementById(id).value).replace(/[^0-9.]/g, '');
+  return normalizeNumberInput(document.getElementById(id).value);
 }
 
 function setSelectIfValid(id, value) {
@@ -815,7 +781,7 @@ function restoreFromUrl() {
   if (p.get('tool') === 'return') selectMoreTool('return');
   if (['loan', 'articles', 'tools'].includes(p.get('tab'))) switchTab(p.get('tab'));
 
-  // Show results for shared links, but don't greet the visitor with validation errors.
+  // Calculate shared results without moving focus during restoration.
   if (p.get('shared') === '1' && p.get('cash') && p.get('tab') !== 'loan') calcInstallment();
   if (p.get('shared') === '1' && p.get('amount') && p.get('tab') === 'loan') calcLoan();
   restoringState = false;

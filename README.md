@@ -7,7 +7,7 @@ The Persian-language static calculator ([hesabkesh](https://hesabkesh.ir)) and P
 - `hesabkesh/index.html`: calculator UI, article summaries, expandable full articles and MathML formulas. No build step.
 - `hesabkesh/app.js`, `experience.js`, `warm.js`, and the tool modules: editable browser sources. `browser.js` is their committed, cacheable deployment asset; `base.css` and `warm.css` supply styles.
 - `hesabkesh/about.html`: About/contact page, served at `/about` in production.
-- `hesabkesh/calc.js`: shared browser/nginx njs calculation code. Installment schedules use bisection; bank-loan cashflows use Newton-style iteration.
+- `hesabkesh/calc.js`: shared browser/nginx njs calculation code. Installment schedules and bank loans without a grace period use bisection. Bank loans with a grace period use Newton–Raphson.
 - `hesabkesh/og.js` and `hesabkesh/pages.js`: server-rendered landing pages and link previews. See `hesabkesh.nginx.conf` for nginx with njs.
 - `test.py`: fixed monthly installments, with `k` zero-payment months before `n` installments.
 - `test2.py`: configurable monthly cashflows; the default is 100 million received and twelve payments of 10 million.

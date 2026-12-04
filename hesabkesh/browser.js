@@ -16,6 +16,18 @@ const COMPARISON_BENCHMARK = {
 function toPersian(s) {
   return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
 }
+function normalizeNumberInput(value) {
+  return String(value)
+    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
+    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+    .replace(/[\s\u200e\u200f\u061c٬,]/g, '')
+    .replace(/٫/g, '.')
+    .replace(/−/g, '-');
+}
+function parseNumberInput(value) {
+  const raw = normalizeNumberInput(value);
+  return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+}
 function fmt(n) {
   if (n === null || isNaN(n)) return '—';
   const r = Math.round(n);
@@ -25,24 +37,6 @@ function fmt(n) {
 function fmtPct(n) {
   if (isNaN(n) || !isFinite(n)) return '—';
   return toPersian(n.toFixed(1)).replace('.', '٫') + '٪';
-}
-
-// Newton-Raphson to solve for monthly rate given PV, PMT, N
-function solveRate(pv, pmt, n) {
-  if (pmt <= 0 || pv <= 0 || n <= 0) return NaN;
-  // Total paid vs principal — if no interest, return 0
-  if (Math.abs(pmt * n - pv) < 0.01) return 0;
-  let r = 0.01; // initial guess: 1% per month
-  for (let i = 0; i < 200; i++) {
-    const f  = pv * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1) - pmt;
-    const df = pv * (Math.pow(1+r,n)*(1 + r*n) - Math.pow(1+r,n+1) + 1) /
-               Math.pow(Math.pow(1+r,n)-1, 2);
-    const r2 = r - f/df;
-    if (Math.abs(r2 - r) < 1e-10) { r = r2; break; }
-    r = r2;
-    if (r <= 0) r = 1e-6;
-  }
-  return r;
 }
 
 function aprFromMonthly(r) {
@@ -122,8 +116,7 @@ function solveAnnualEffectiveVariable(pv, payments, firstPaymentNow) {
 // Solve the effective annual rate from the full cash flow.
 function solveAnnualEffectiveWithGrace(pv, gracePmt, graceN, payment, repayN) {
   if (graceN === 0) {
-    const r = solveRate(pv, payment, repayN);
-    return aprFromMonthly(r);
+    return solveAnnualEffectiveVariable(pv, new Array(repayN).fill(payment), false);
   }
   // Newton-Raphson on NPV of all cash flows = PV
   // NPV(r) = sum(gracePmt/(1+r)^t, t=1..graceN) + sum(payment/(1+r)^t, t=graceN+1..graceN+repayN) - pv = 0
@@ -164,8 +157,11 @@ function installment(inp) {
   const isLoan = inp.kind === 'loan';
   const w = INST_WORDS[isLoan ? 'loan' : 'purchase'];
 
-  if (!cash) {
-    return { error: `لطفاً ${w.cash} را وارد کنید.` };
+  if (!isFinite(cash) || cash <= 0) {
+    return { error: `${w.cash} باید عددی بزرگ‌تر از صفر باشد.` };
+  }
+  if (!isFinite(down) || down < 0) {
+    return { error: `${w.down} باید عددی صفر یا بیشتر باشد.` };
   }
   if (down >= cash) {
     return { error: `${w.down} نمی‌تواند بیشتر یا مساوی ${w.cash} باشد.` };
@@ -212,7 +208,7 @@ function installment(inp) {
   } else {
     payment = inp.payment;
     n = inp.n;
-    if (!payment || !n) {
+    if (!isFinite(payment) || payment <= 0 || !n) {
       return { error: 'لطفاً مبلغ قسط و تعداد اقساط را وارد کنید.' };
     }
     if (n < 1 || n > 360 || Math.floor(n) !== n) {
@@ -258,14 +254,17 @@ function loan(inp) {
   if (!amount || !isFinite(rateAnn) || !n) {
     return { error: 'لطفاً مبلغ وام، نرخ سود، و مدت وام را وارد کنید.' };
   }
+  if (!isFinite(amount) || amount < 0) {
+    return { error: 'مبلغ وام باید عددی بزرگ‌تر از صفر باشد.' };
+  }
   if (rateAnn < 0 || rateAnn > 300) {
     return { error: 'نرخ سود باید از صفر تا ۳۰۰ درصد باشد.' };
   }
   if (n < 1 || n > 360 || Math.floor(n) !== n) {
-    return { error: 'مدت وام باید بین ۱ تا ۳۶۰ ماه باشد.' };
+    return { error: 'مدت وام باید به ماه کامل و بین ۱ تا ۳۶۰ ماه باشد.' };
   }
   if (grace < 0 || grace >= n || Math.floor(grace) !== grace) {
-    return { error: 'دوره تنفس باید کمتر از مدت کل وام باشد.' };
+    return { error: 'دوره تنفس باید به ماه کامل وارد شود و کمتر از مدت کل وام باشد.' };
   }
 
   if (rateAnn === 0) {
@@ -334,6 +333,8 @@ exports.default = {
   COMPARISON_BENCHMARK,
   benchmarkProfile,
   toPersian,
+  normalizeNumberInput,
+  parseNumberInput,
   fmt,
   fmtPct,
   monthlyFromAnnualEffective,
@@ -408,12 +409,7 @@ function formatPaymentLines(value) {
   return String(value).split('\n').map(line => formatNumberInput(line, 'money')).join('\n');
 }
 
-function parseNumberInput(value) {
-  const raw = englishDigits(value).replace(/[٬,\s\u200e\u200f\u061c]/g,'').replace(/٫/g,'.').replace(/−/g,'-');
-  return /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
-}
-
-Object.assign(exports, {persianDigits,formatNumberInput,formatPaymentLines,parseNumberInput});
+Object.assign(exports, {persianDigits,formatNumberInput,formatPaymentLines});
 return exports;
 })();
 ;
@@ -691,6 +687,7 @@ return exports;
 ;
 window.calc = hesabkeshModules['calc.js'].default;
 Object.assign(window, window.calc);
+window.formatNumberInput = hesabkeshModules['number-display.js'].formatNumberInput;
 window.formatPaymentLines = hesabkeshModules['number-display.js'].formatPaymentLines;
 hesabkeshModules['static-pages.js'].default();
 ;
@@ -702,42 +699,12 @@ function trackEvent(eventName, params = {}) {
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
-// Convert any mix of Persian/Latin digits to Latin, strip thousand separators
-function toEn(s) {
-  return String(s)
-    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
-    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
-    .replace(/[\s\u200e\u200f\u061c]/g, '')
-    .replace(/٬/g, '')   // Arabic thousands separator
-    .replace(/,/g, '')   // Latin thousands separator
-    .replace(/٫/g, '.'); // Arabic decimal separator
+function v(id) {
+  const value = document.getElementById(id).value;
+  return value.trim() === '' ? 0 : parseNumberInput(value);
 }
-function v(id) { return parseFloat(toEn(document.getElementById(id).value)) || 0; }
 function setFmtValue(id, value, fmtType) {
-  const el = document.getElementById(id);
-  el.value = String(value);
-  if (fmtType === 'money') applyMoneyFmt(el);
-  else if (fmtType === 'count') applyCountFmt(el);
-  else if (fmtType === 'rate') applyRateFmt(el);
-}
-
-// ── Input live formatting ────────────────────────────────────────────────────
-function applyMoneyFmt(el) {
-  const raw = toEn(el.value).replace(/[^0-9]/g, '');
-  if (!raw) { el.value = ''; return; }
-  // Use fa-IR locale for Persian digits + ٬ separators
-  el.value = parseInt(raw, 10).toLocaleString('fa-IR');
-}
-function applyCountFmt(el) {
-  const raw = toEn(el.value).replace(/[^0-9]/g, '');
-  el.value = toPersian(raw);
-}
-function applyRateFmt(el) {
-  // Allow one decimal separator (. or ٫)
-  let raw = toEn(el.value).replace(/[^0-9.]/g, '');
-  const parts = raw.split('.');
-  if (parts.length > 2) raw = parts[0] + '.' + parts.slice(1).join('');
-  el.value = toPersian(raw).replace('.', '٫');
+  document.getElementById(id).value = formatNumberInput(value, fmtType);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -765,22 +732,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input[data-fmt]').forEach(el => {
     if (el.closest('#panel-tools')) return;
     const fmt = el.dataset.fmt;
-    el.addEventListener('input', () => {
+    el.addEventListener('input', event => {
+      if (event.isComposing) return;
       const pos = el.selectionStart;
       const oldLen = el.value.length;
-      if (fmt === 'money') applyMoneyFmt(el);
-      else if (fmt === 'count') applyCountFmt(el);
-      else if (fmt === 'rate') applyRateFmt(el);
+      el.value = formatNumberInput(el.value, fmt);
       // Restore cursor position adjusted for added separators
       const diff = el.value.length - oldLen;
       el.setSelectionRange(pos + diff, pos + diff);
     });
     // Also format initial values
-    if (el.value) {
-      if (fmt === 'money') applyMoneyFmt(el);
-      else if (fmt === 'count') applyCountFmt(el);
-      else if (fmt === 'rate') applyRateFmt(el);
-    }
+    if (el.value) el.value = formatNumberInput(el.value, fmt);
   });
 
   ['inst-cash', 'inst-down', 'inst-store-value', 'inst-store-n', 'inst-profit-rate'].forEach(id => {
@@ -1035,7 +997,10 @@ function updateStoreDerived() {
   // A lender's stated interest or total covers the installments only; the fee comes on top.
   const installmentTotal = loan ? statedTotal : statedTotal - down;
 
-  if (instEntryMode !== 'store' || !cash || (profitIsPercent() ? !document.getElementById('inst-profit-rate').value.trim() : !valueInput.value.trim()) || !n || installmentTotal <= 0) {
+  const sourceInput = profitIsPercent() ? document.getElementById('inst-profit-rate') : valueInput;
+  if (instEntryMode !== 'store' || !sourceInput.value.trim() || !Number.isFinite(cash) || cash <= 0
+      || !Number.isFinite(down) || down < 0 || down >= cash || !Number.isFinite(storeValue) || storeValue < 0
+      || !Number.isInteger(n) || n < 1 || n > 360 || installmentTotal <= 0) {
     note.classList.remove('show');
     note.textContent = '';
     return;
@@ -1067,10 +1032,8 @@ function toggleVariable() {
 
 function parseVarPayments() {
   const raw = document.getElementById('inst-payments-var').value;
-  return raw.split(/\n/).map(line => line.trim()).filter(line => line !== '').map(line => {
-    const number = toEn(line).replace(/،/g, '');
-    return /^\d+(\.\d+)?$/.test(number) ? Number(number) : NaN;
-  });
+  return raw.split('\n').filter(line => line.trim() !== '')
+    .map(line => parseNumberInput(line.replace(/،/g, '')));
 }
 
 function updateVarCounter() {
@@ -1352,7 +1315,7 @@ function calcLoan() {
   const amount     = v('loan-amount');
   const rateAnn    = v('loan-rate');
   const graceOpen  = document.getElementById('grace-panel').classList.contains('open');
-  const grace      = graceOpen ? (v('loan-grace') || 0) : 0;
+  const grace      = graceOpen ? v('loan-grace') : 0;
   const loanType   = document.getElementById('loan-type').value;
   const graceType  = document.getElementById('loan-grace-type').value;
   const n          = v('loan-n');
@@ -1406,7 +1369,7 @@ function calcLoan() {
 
 // ── Shareable URL state ──────────────────────────────────────────────────
 function rawNum(id) {
-  return toEn(document.getElementById(id).value).replace(/[^0-9.]/g, '');
+  return normalizeNumberInput(document.getElementById(id).value);
 }
 
 function setSelectIfValid(id, value) {
@@ -1513,7 +1476,7 @@ function restoreFromUrl() {
   if (p.get('tool') === 'return') selectMoreTool('return');
   if (['loan', 'articles', 'tools'].includes(p.get('tab'))) switchTab(p.get('tab'));
 
-  // Show results for shared links, but don't greet the visitor with validation errors.
+  // Calculate shared results without moving focus during restoration.
   if (p.get('shared') === '1' && p.get('cash') && p.get('tab') !== 'loan') calcInstallment();
   if (p.get('shared') === '1' && p.get('amount') && p.get('tab') === 'loan') calcLoan();
   restoringState = false;
@@ -1612,15 +1575,18 @@ function invalidateReceipt(prefix) {
 }
 function errorField(prefix) {
   if (prefix === 'loan') {
-    if (!v('loan-amount')) return 'loan-amount';
-    const rate = document.getElementById('loan-rate').value;
-    if (!rate || v('loan-rate') < 0 || v('loan-rate') > 300) return 'loan-rate';
+    const amount = v('loan-amount');
+    if (!Number.isFinite(amount) || amount <= 0) return 'loan-amount';
+    const rate = v('loan-rate');
+    if (!Number.isFinite(rate) || rate < 0 || rate > 300) return 'loan-rate';
     const months = v('loan-n');
     if (months < 1 || months > 360 || Math.floor(months) !== months) return 'loan-n';
     return 'loan-grace';
   }
-  if (!v('inst-cash')) return 'inst-cash';
-  if (v('inst-down') >= v('inst-cash')) return 'inst-down';
+  const cash = v('inst-cash');
+  if (!Number.isFinite(cash) || cash <= 0) return 'inst-cash';
+  const down = v('inst-down');
+  if (!Number.isFinite(down) || down < 0 || down >= cash) return 'inst-down';
   if (instEntryMode === 'store') {
     const months = v('inst-store-n');
     if (months < 1 || months > 360 || Math.floor(months) !== months) return 'inst-store-n';
@@ -1714,8 +1680,8 @@ function updateReceipt(prefix) {
   const principal = card.querySelector('.receipt-principal');
   if (!principal) return;
   const baseId = prefix === 'inst' ? 'inst-r-cash' : 'loan-r-amount';
-  const base = parseFloat(toEn(document.getElementById(baseId).textContent).replace(/[^0-9.-]/g, '')) || 0;
-  const extra = parseFloat(toEn(document.getElementById(prefix + '-r-extra').textContent).replace(/[^0-9.-]/g, '')) || 0;
+  const base = parseFloat(normalizeNumberInput(document.getElementById(baseId).textContent).replace(/[^0-9.-]/g, '')) || 0;
+  const extra = parseFloat(normalizeNumberInput(document.getElementById(prefix + '-r-extra').textContent).replace(/[^0-9.-]/g, '')) || 0;
   const total = base + extra;
   const share = total > 0 ? Math.max(0, Math.min(100, base / total * 100)) : 100;
   principal.style.width = share + '%';
@@ -1845,9 +1811,9 @@ const exports = {};
 const {compound, investmentReturn} = hesabkeshModules["investment-math.js"];
 const {solarDate, parseSolarDate} = hesabkeshModules["tools-dates.js"];
 const calc = hesabkeshModules["calc.js"].default;
-const {persianDigits, formatNumberInput, parseNumberInput} = hesabkeshModules["number-display.js"];
+const {persianDigits, formatNumberInput} = hesabkeshModules["number-display.js"];
 const $ = id => document.getElementById(id);
-const number = input => parseNumberInput(input.value);
+const number = input => calc.parseNumberInput(input.value);
 const moneyFormat = new Intl.NumberFormat('fa-IR', {maximumFractionDigits:0});
 const money = value => moneyFormat.format(value)+' تومان';
 const percent = value => {

@@ -23,7 +23,7 @@ function pack(name) {
 pack('calc.js');
 pack('number-display.js');
 pack('static-pages.js');
-chunks.push("window.calc = hesabkeshModules['calc.js'].default;\nObject.assign(window, window.calc);\nwindow.formatPaymentLines = hesabkeshModules['number-display.js'].formatPaymentLines;\nhesabkeshModules['static-pages.js'].default();");
+chunks.push("window.calc = hesabkeshModules['calc.js'].default;\nObject.assign(window, window.calc);\nwindow.formatNumberInput = hesabkeshModules['number-display.js'].formatNumberInput;\nwindow.formatPaymentLines = hesabkeshModules['number-display.js'].formatPaymentLines;\nhesabkeshModules['static-pages.js'].default();");
 // These scripts intentionally share global functions used by HTML handlers.
 for (const name of ['app.js', 'experience.js', 'warm.js']) chunks.push('\n// Source: ' + name + '\n' + read(name));
 pack('more-tools.js');

@@ -607,10 +607,10 @@
       </details>
     </article>
 
-    <article class="card article-card" id="article-effective-rate" aria-labelledby="article-effective-rate-title" data-description="نرخ مؤثر سالانه چیست؟ تفاوت آن با سود کل و نرخ اسمی را با مثال اقساط، فرمول جریان نقدی و توضیح اثر زمان پرداخت‌ها بخوانید." data-author="حساب‌کش" data-modified="2026-11-29">
+    <article class="card article-card" id="article-effective-rate" aria-labelledby="article-effective-rate-title" data-description="نرخ مؤثر سالانه چیست؟ تفاوت آن با سود کل و نرخ اسمی را با مثال اقساط، فرمول جریان نقدی و توضیح اثر زمان پرداخت‌ها بخوانید." data-author="حساب‌کش" data-modified="2026-12-04">
       <h2 id="article-effective-rate-title" tabindex="-1"><a href="/articles/effective-rate" onclick="openArticlePermalink(event, this)">نرخ مؤثر سالانه چیست و چرا هزینه واقعی قسط را بهتر نشان می‌دهد؟</a></h2>
       <p class="article-byline">نوشته و مثال‌های آموزشی: حساب‌کش؛ منابع فرمول‌ها در پایان مقاله آمده‌اند. <a href="/about#about-team">دربارهٔ تهیه‌کننده</a></p>
-      <p class="article-date">آخرین ویرایش متن: <time datetime="2026-11-29">۲۰۲۶/۱۱/۲۹</time></p>
+      <p class="article-date">آخرین ویرایش متن: <time datetime="2026-12-04">۲۰۲۶/۱۲/۰۴</time></p>
       <p>
         «فقط ۲۰ درصد گران‌تر» همه داستان خرید قسطی نیست؛ مهم است چقدر پول واقعاً در اختیار شما می‌ماند و چقدر زود آن را پس می‌دهید.
         نرخ مؤثر سالانه مبلغ و زمان پرداخت‌ها را به یک نرخ قابل مقایسه تبدیل می‌کند تا پشت قسط‌های کوچک و درصدهای تبلیغاتی، هزینه اعتبار را ببینید.
@@ -766,9 +766,8 @@
           <h3>در کد حساب‌کش کدام روش استفاده شده است؟</h3>
           <ul>
             <li><strong>خرید قسطی و وام با قسط معلوم:</strong> تابع <bdi class="inline-code" dir="ltr">solveAnnualEffectiveVariable</bdi> معادله ارزش فعلی را با نصف‌کردن بازه حل می‌کند؛ پرداخت امروز را هم با توان صفر لحاظ می‌کند.</li>
-            <li><strong>وام بانکی بدون تنفس:</strong> تابع <bdi class="inline-code" dir="ltr">solveRate</bdi> از تکرار نیوتنی برای معادله مبلغ قسط زیر استفاده می‌کند. برای نرخ غیرصفر، ریشه این معادله با معادله ارزش فعلی اقساط مساوی یکسان است.</li>
+            <li>برای <strong>وام بانکی بدون تنفس</strong> نیز همین تابع نرخ را از روی اقساط مساوی محاسبه می‌کند. اولین قسط در پایان ماه اول قرار می‌گیرد.</li>
           </ul>
-          <div class="article-formula" dir="ltr" tabindex="0" role="group" aria-label="فرمول"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr" aria-label="معادله مبلغ قسط در حلگر اقساط مساوی"><mrow><mi>g</mi><mo>(</mo><mi>r</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>×</mo><mi>r</mi><mo>×</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mi>n</mi></msup></mrow><mrow><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow></mfrac><mo>−</mo><mi>A</mi><mo>=</mo><mn>0</mn></mrow></math></div>
           <p>
             در وام دارای دوره تنفس، تابع <bdi class="inline-code" dir="ltr">solveAnnualEffectiveWithGrace</bdi> ارزش فعلی پرداخت‌های زمان تنفس و اقساط پس از آن را با هم جمع می‌کند
             و با نیوتن–رافسون به دنبال برابر کردن این مجموع با مبلغ اولیه وام می‌گردد.
@@ -956,6 +955,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=f9bddf7143"></script>
+<script defer src="./browser.js?v=0c3f3753a7"></script>
 </body>
 </html>

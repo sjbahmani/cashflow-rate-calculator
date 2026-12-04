@@ -7,16 +7,9 @@ const SITE = 'https://hesabkesh.ir';
 
 const TONE_MARK = { good: '🟢', ok: '🟡', warn: '🟠', high: '🔴', bad: '⛔' };
 
-function numericText(value) {
-  return String(value)
-    .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776)
-    .replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
-    .replace(/[\s\u200e\u200f\u061c٬,]/g, '')
-    .replace(/٫/g, '.');
-}
-
-function num(args, key) {
-  return parseFloat(numericText(args[key])) || 0;
+function num(args, key, fallback = NaN) {
+  const value = args[key];
+  return value == null || String(value).trim() === '' ? fallback : calc.parseNumberInput(value);
 }
 
 // Mirrors restoreFromUrl() in index.html.
@@ -28,14 +21,14 @@ function resultFromQuery(args) {
       rateAnn: num(args, 'rate'),
       n: num(args, 'term'),
       loanType: args.type === 'on-balance' ? 'on-balance' : 'on-principal',
-      grace: num(args, 'grace'),
+      grace: num(args, 'grace', 0),
       graceType: args.gtype === 'interest-only' ? 'interest-only' : 'accumulate'
     });
   }
   if (args.cash) {
     return calc.installment({
       cash: num(args, 'cash'),
-      down: num(args, 'down'),
+      down: num(args, 'down', 0),
       mode: args.mode === 'store' || args.mode === 'variable' ? args.mode : 'payment',
       payment: num(args, 'pmt'),
       n: num(args, 'n'),
@@ -43,7 +36,8 @@ function resultFromQuery(args) {
       storeValue: num(args, args.pv !== undefined ? 'pv' : 'sv'),
       storeUnit: args.su === 'percent' ? 'percent' : 'amount',
       storeN: num(args, 'sn'),
-      varPayments: (args['var'] || '').split(',').map(x => parseFloat(numericText(x)) || 0),
+      varPayments: (args['var'] || '').split(',').filter(value => value.trim() !== '')
+        .map(value => calc.parseNumberInput(value.replace(/،/g, ''))),
       firstPaymentNow: args.first === 'now',
       kind: args.inst === 'loan' ? 'loan' : 'purchase'
     });

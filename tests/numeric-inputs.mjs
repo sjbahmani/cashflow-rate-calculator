@@ -3,13 +3,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import calc from '../hesabkesh/calc.js';
+import { formatNumberInput } from '../hesabkesh/number-display.js';
 const html = readPageSource();
 const fields = {};
 const ctx = vm.createContext({
   document: { getElementById: id => fields[id] ||= {value:''} },
-  toPersian: text => String(text).replace(/[0-9]/g, digit => '۰۱۲۳۴۵۶۷۸۹'[digit]),
+  formatNumberInput,
+  normalizeNumberInput: calc.normalizeNumberInput,
+  parseNumberInput: calc.parseNumberInput,
 });
-for (const name of ['toEn','v','setFmtValue','applyMoneyFmt','applyCountFmt','applyRateFmt','rawNum','parseVarPayments']) {
+for (const name of ['v','setFmtValue','rawNum','parseVarPayments']) {
   vm.runInContext(html.match(new RegExp('function '+name+'\\([^]*?\\n\\}'))[0], ctx);
 }
 const convert = (text, digits) => text.replace(/[0-9]/g, digit => digits[digit]);
@@ -30,9 +33,20 @@ for (const digits of ['0123456789','۰۱۲۳۴۵۶۷۸۹','٠١٢٣٤٥٦٧٨٩'
   fields['inst-payments-var'] = {value:convert('6,000,000\n0\n6,000,000',digits)};
   assert.deepEqual(Array.from(ctx.parseVarPayments()), [6000000,0,6000000]);
 }
-assert.equal(ctx.toEn('‎۱۰۰٬۰۰۰٬۰۰۰‏'), '100000000');
-assert.equal(ctx.toEn('٢٣٫٥'), '23.5');
-assert.equal(ctx.toEn('۲3٫۵'), '23.5');
+assert.equal(calc.normalizeNumberInput('‎۱۰۰٬۰۰۰٬۰۰۰‏'), '100000000');
+assert.equal(calc.normalizeNumberInput('٢٣٫٥'), '23.5');
+assert.equal(calc.normalizeNumberInput('۲3٫۵'), '23.5');
+const invalidLoanFields = [
+  ['loan-amount', 'money', '−۱۰۰٬۰۰۰٬۰۰۰', -100000000],
+  ['loan-rate', 'rate', '-٢٣', -23],
+  ['loan-n', 'count', '۶٫۵', 6.5],
+  ['loan-grace', 'count', '۲٫۵', 2.5]
+];
+for (const [id, type, input, expected] of invalidLoanFields) {
+  ctx.setFmtValue(id, input, type);
+  assert.equal(ctx.v(id), expected, id);
+  assert.equal(ctx.rawNum(id), String(expected), id + ' shared URL');
+}
 for (const tag of html.match(/<(?:input|textarea)\b[^>]*>/g)) {
   if (tag.includes('type="hidden"')) continue;
   if (tag.includes('data-fmt=') || tag.includes('textarea')) assert.ok(/autocomplete="off"/.test(tag), 'numeric fields suppress browser autocomplete');
@@ -48,4 +62,14 @@ for (const digits of ['۰۱۲۳۴۵۶۷۸۹','٠١٢٣٤٥٦٧٨٩']) {
   const translated=Object.fromEntries(Object.entries(args).map(([key,value])=>[key,convert(value,digits)]));
   assert.equal(JSON.stringify(og.resultFromQuery(translated)),expected);
 }
+const loanArgs = {tab:'loan', amount:'100000000', rate:'23', term:'6', type:'on-balance'};
+for (const override of [
+  {amount:'−۱۰۰٬۰۰۰٬۰۰۰'}, {rate:'-٢٣'}, {term:'۶٫۵'}, {grace:'۲٫۵'},
+  {rate:'2..3'}, {rate:''}, {grace:'1x'}
+]) {
+  assert.ok(og.resultFromQuery({...loanArgs, ...override}).error, JSON.stringify(override));
+}
+assert.equal(og.resultFromQuery({...loanArgs, rate:'0'}).ear, 0);
+assert.ok(og.resultFromQuery({...args, down:'-1000'}).error);
+assert.ok(og.resultFromQuery({...args, mode:'variable', var:'10000000,abc,30000000'}).error);
 console.log('Passed: all numeric fields accept English, Persian and Arabic digits; decimals, grouping, mixed digits, zero, empty fields, variable payments and preview parity.');

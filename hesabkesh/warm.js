@@ -4,8 +4,8 @@ function updateReceipt(prefix) {
   const principal = card.querySelector('.receipt-principal');
   if (!principal) return;
   const baseId = prefix === 'inst' ? 'inst-r-cash' : 'loan-r-amount';
-  const base = parseFloat(toEn(document.getElementById(baseId).textContent).replace(/[^0-9.-]/g, '')) || 0;
-  const extra = parseFloat(toEn(document.getElementById(prefix + '-r-extra').textContent).replace(/[^0-9.-]/g, '')) || 0;
+  const base = parseFloat(normalizeNumberInput(document.getElementById(baseId).textContent).replace(/[^0-9.-]/g, '')) || 0;
+  const extra = parseFloat(normalizeNumberInput(document.getElementById(prefix + '-r-extra').textContent).replace(/[^0-9.-]/g, '')) || 0;
   const total = base + extra;
   const share = total > 0 ? Math.max(0, Math.min(100, base / total * 100)) : 100;
   principal.style.width = share + '%';

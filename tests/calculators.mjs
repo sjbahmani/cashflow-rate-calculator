@@ -23,6 +23,13 @@ result=calc.loan({amount:120000000,rateAnn:0,n:24,grace:3,graceType:'accumulate'
 assert.equal(result.ear,0);assert.equal(result.totalPaid,120000000);assert.equal(result.payment,120000000/21);
 result=calc.loan({amount:120000000,rateAnn:18,n:24,grace:0,graceType:'accumulate',loanType:'on-balance'});
 assert.ok(Math.abs(result.ear-((1.015 ** 12 - 1) * 100))<1e-4);
+const sixMonthInput = {amount:100000000,rateAnn:23,n:6,grace:0,graceType:'accumulate',loanType:'on-balance'};
+const sixMonthLoan = calc.loan(sixMonthInput);
+assert.equal(Math.round(sixMonthLoan.payment), 17_802_407);
+assert.ok(Math.abs(sixMonthLoan.ear - ((1 + 0.23 / 12) ** 12 - 1) * 100) < 1e-6);
+assert.equal(calc.fmtPct(sixMonthLoan.ear), '۲۵٫۶٪');
+assert.ok(calc.loan({...sixMonthInput,amount:-100000000}).error);
+assert.ok(calc.loan({...sixMonthInput,amount:Infinity}).error);
 console.log('Passed: zero-cost purchases in all modes, payment timing, zero months, invalid schedules, and bank loans.');
 for (const kind of ['purchase', 'loan']) {
   for (const rate of [0, 23, 23.5]) {
