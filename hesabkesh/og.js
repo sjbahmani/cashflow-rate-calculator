@@ -7,9 +7,12 @@ const SITE = 'https://hesabkesh.ir';
 
 const TONE_MARK = { good: '🟢', ok: '🟡', warn: '🟠', high: '🔴', bad: '⛔' };
 
-function num(args, key, fallback = NaN) {
+function num(args, key, fallback) {
   const value = args[key];
-  return value == null || String(value).trim() === '' ? fallback : calc.parseNumberInput(value);
+  if (value == null || String(value).trim() === '') {
+    return fallback === undefined ? NaN : fallback;
+  }
+  return calc.parseNumberInput(value);
 }
 
 // Mirrors restoreFromUrl() in index.html.
