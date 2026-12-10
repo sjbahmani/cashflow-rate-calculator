@@ -53,6 +53,9 @@ document.addEventListener('DOMContentLoaded', () => {
   ['inst-cash', 'inst-down', 'inst-store-value', 'inst-store-n', 'inst-profit-rate'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateStoreDerived);
   });
+  document.getElementById('loan-rate').addEventListener('input', () => {
+    loanAnnualRateOverride = null;
+  });
 });
 
 function verdictText(apr) {
@@ -360,6 +363,38 @@ function toggleGrace() {
   resetLoanResult();
 }
 
+let loanRatePeriod = 'annual';
+let loanAnnualRateOverride = null;
+const loanRateDecimal = new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 16 });
+const loanRateDisplay = new Intl.NumberFormat('en-US', { useGrouping: false, maximumSignificantDigits: 12 });
+
+// Keep the annual rate in shared URLs and retain its precision through unit changes.
+function loanAnnualRateParam() {
+  if (loanAnnualRateOverride !== null) return loanAnnualRateOverride;
+  const raw = rawNum('loan-rate');
+  const annual = parseNumberInput(raw) * 12;
+  return loanRatePeriod === 'monthly' && Number.isFinite(annual) ? loanRateDecimal.format(annual) : raw;
+}
+
+function setLoanRateFromAnnual(raw, period) {
+  const monthly = period === 'monthly';
+  loanRatePeriod = monthly ? 'monthly' : 'annual';
+  const annual = parseNumberInput(raw);
+  const convert = monthly && Number.isFinite(annual);
+  loanAnnualRateOverride = convert ? raw : null;
+  setFmtValue('loan-rate', convert ? loanRateDisplay.format(annual / 12) : raw, 'rate');
+  setChoice(['loan-rate-annual', 'loan-rate-monthly'], `loan-rate-${loanRatePeriod}`);
+  document.getElementById('loan-rate-label').textContent = monthly ? 'نرخ سود ماهانه' : 'نرخ سود سالانه';
+  document.getElementById('loan-rate').placeholder = monthly ? 'مثلاً ۲' : 'مثلاً ۲۴';
+}
+
+function setLoanRatePeriod(period) {
+  if (period === loanRatePeriod) return;
+  setLoanRateFromAnnual(loanAnnualRateParam(), period);
+  clearFormError('loan-error');
+  if (receiptStates.loan) receiptStates.loan = buildStateParams('loan').toString();
+}
+
 function setLoanType(value) {
   const type = value === 'on-balance' ? 'on-balance' : 'on-principal';
   document.getElementById('loan-type').value = type;
@@ -376,8 +411,9 @@ function resetLoanResult() {
 }
 
 function resetLoanForm() {
-  ['loan-amount', 'loan-rate', 'loan-n', 'loan-grace']
+  ['loan-amount', 'loan-n', 'loan-grace']
     .forEach(id => { document.getElementById(id).value = ''; });
+  setLoanRateFromAnnual('', 'annual');
   setLoanType('on-principal');
   document.getElementById('loan-grace-type').value = 'accumulate';
   const panel = document.getElementById('grace-panel');
@@ -514,7 +550,7 @@ function openLoanByPayment() {
 
 function loadLoanPreset(amount, rate, n, type) {
   setFmtValue('loan-amount', amount, 'money');
-  setFmtValue('loan-rate', rate, 'rate');
+  setLoanRateFromAnnual(String(rate), loanRatePeriod);
   setFmtValue('loan-n', n, 'count');
   setLoanType(type);
   const panel = document.getElementById('grace-panel');
@@ -618,13 +654,13 @@ function calcLoan() {
   clearFormError('loan-error');
   if (!validateRequired('loan')) return;
   const amount     = v('loan-amount');
-  const rateAnn    = v('loan-rate');
+  const rateAnn    = parseNumberInput(loanAnnualRateParam());
   const graceOpen  = document.getElementById('grace-panel').classList.contains('open');
   const grace      = graceOpen ? v('loan-grace') : 0;
   const loanType   = document.getElementById('loan-type').value;
   const graceType  = document.getElementById('loan-grace-type').value;
   const n          = v('loan-n');
-  const res = calc.loan({ amount, rateAnn, n, loanType, grace, graceType });
+  const res = calc.loan({ amount, rateAnn, n, loanType, grace, graceType, ratePeriod: loanRatePeriod });
   if (res.error) {
     showFormError('loan-error', res.error);
     return;
@@ -698,7 +734,8 @@ function buildStateParams(prefix) {
   const put = (key, value) => { if (value !== '') p.set(key, value); };
   if (prefix === 'loan') {
     p.set('tab', 'loan');
-    put('amount', rawNum('loan-amount')); put('rate', rawNum('loan-rate')); put('term', rawNum('loan-n'));
+    put('amount', rawNum('loan-amount')); put('rate', loanAnnualRateParam()); put('term', rawNum('loan-n'));
+    if (loanRatePeriod === 'monthly') p.set('rateUnit', 'monthly');
     p.set('type', document.getElementById('loan-type').value);
     if (document.getElementById('grace-panel').classList.contains('open')) {
       put('grace', rawNum('loan-grace')); p.set('gtype', document.getElementById('loan-grace-type').value);
@@ -767,7 +804,9 @@ function restoreFromUrl() {
   updateStoreDerived();
 
   fill('amount', 'loan-amount', 'money');
-  fill('rate', 'loan-rate', 'rate');
+  if (p.has('rate') || p.get('rateUnit') === 'monthly') {
+    setLoanRateFromAnnual(p.get('rate') || '', p.get('rateUnit'));
+  }
   fill('term', 'loan-n', 'count');
   if (p.get('type')) setLoanType(p.get('type'));
   if (p.has('grace')) {

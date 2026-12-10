@@ -124,7 +124,7 @@
   })();
 </script>
 <link rel="stylesheet" href="./base.css?v=47b2c80b6a">
-<link rel="stylesheet" href="./warm.css?v=d4ec681a3d">
+<link rel="stylesheet" href="./warm.css?v=863a2263ce">
 </head>
 <body>
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -209,7 +209,7 @@
             <strong>مبلغ هر قسط</strong><span id="inst-entry-payment-ex">مثلاً «ماهی ۵ میلیون، ۱۲ قسط»</span>
           </button>
           <button class="choice-btn choice-example" type="button" id="inst-entry-rate" aria-pressed="false" hidden onclick="selectLoanEntry('rate')">
-            <strong>نرخ سود سالانه</strong><span>مثلاً «سالانه ۲۳ درصد»</span>
+            <strong>نرخ سود</strong><span>مثلاً «سالانه ۲۴ درصد» یا «ماهانه ۲ درصد»</span>
           </button>
           <button class="choice-btn choice-example" type="button" id="inst-entry-extra" aria-pressed="false" onclick="selectInstallmentEntry('extra')">
             <strong id="inst-entry-extra-title">سود کل</strong><span id="inst-entry-extra-ex">مثلاً «۳٫۶ میلیون روی قیمت اضافه می‌شود»</span>
@@ -365,7 +365,7 @@
         <label id="loan-entry-label">کدام عدد را می‌دانی؟</label>
         <div class="choice-group choice-stack loan-entry-choices" role="group" aria-labelledby="loan-entry-label">
           <button class="choice-btn choice-example" type="button" id="loan-entry-payment" aria-pressed="false" onclick="selectLoanEntry('payment')"><strong>مبلغ هر قسط</strong><span>مثلاً «ماهی ۵ میلیون، ۱۲ قسط»</span></button>
-          <button class="choice-btn choice-example active" type="button" id="loan-entry-rate" aria-pressed="true" onclick="selectLoanEntry('rate')"><strong>نرخ سود سالانه</strong><span>مثلاً «سالانه ۲۳ درصد»</span></button>
+          <button class="choice-btn choice-example active" type="button" id="loan-entry-rate" aria-pressed="true" onclick="selectLoanEntry('rate')"><strong>نرخ سود</strong><span>مثلاً «سالانه ۲۴ درصد» یا «ماهانه ۲ درصد»</span></button>
           <button class="choice-btn choice-example" type="button" id="loan-entry-extra" aria-pressed="false" onclick="selectLoanEntry('extra')"><strong>سود کل دوره</strong><span>مثلاً «سود کل ۴۰ میلیون»</span></button>
           <button class="choice-btn choice-example" type="button" id="loan-entry-total" aria-pressed="false" onclick="selectLoanEntry('total')"><strong>جمع کل بازپرداخت</strong><span>مثلاً «در مجموع ۱۴۰ میلیون پس می‌دهی»</span></button>
         </div>
@@ -373,8 +373,14 @@
       </div>
       <div class="row-2">
         <div class="field">
-          <label>نرخ سود سالانه <span class="hint">(٪)</span></label>
-          <input type="text" inputmode="decimal" id="loan-rate" data-fmt="rate" placeholder="مثلاً ۲۳" autocomplete="off">
+          <div class="loan-rate-heading">
+            <label for="loan-rate"><span id="loan-rate-label">نرخ سود سالانه</span> <span class="hint">(٪)</span></label>
+            <div class="loan-rate-period" role="group" aria-label="واحد نرخ سود">
+              <button type="button" id="loan-rate-annual" class="active" aria-pressed="true" onclick="setLoanRatePeriod('annual')">سالانه</button>
+              <button type="button" id="loan-rate-monthly" aria-pressed="false" onclick="setLoanRatePeriod('monthly')">ماهانه</button>
+            </div>
+          </div>
+          <input type="text" inputmode="decimal" id="loan-rate" data-fmt="rate" placeholder="مثلاً ۲۴" autocomplete="off">
         </div>
         <div class="field">
           <label>مدت کل وام <span class="hint">(ماه، با احتساب دورهٔ تنفس)</span></label>
@@ -955,6 +961,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=0c3f3753a7"></script>
+<script defer src="./browser.js?v=52a699d6bd"></script>
 </body>
 </html>

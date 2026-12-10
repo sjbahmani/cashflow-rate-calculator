@@ -80,7 +80,7 @@ function errorField(prefix) {
   if (prefix === 'loan') {
     const amount = v('loan-amount');
     if (!Number.isFinite(amount) || amount <= 0) return 'loan-amount';
-    const rate = v('loan-rate');
+    const rate = parseNumberInput(loanAnnualRateParam());
     if (!Number.isFinite(rate) || rate < 0 || rate > 300) return 'loan-rate';
     const months = v('loan-n');
     if (months < 1 || months > 360 || Math.floor(months) !== months) return 'loan-n';

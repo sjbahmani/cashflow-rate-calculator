@@ -22,7 +22,7 @@ function restore(search, preset = '') {
   };
   for (const name of ['setInstallmentKind', 'setProfitUnit', 'setInstallmentEntryMode', 'toggleVariable',
     'setFirstPaymentTiming', 'setInstallmentDownVisibility', 'setStoreKind',
-    'updateVarCounter', 'updateStoreDerived', 'setLoanType', 'toggleGrace',
+    'updateVarCounter', 'updateStoreDerived', 'setLoanRateFromAnnual', 'setLoanType', 'toggleGrace',
     'setSelectIfValid', 'switchTab', 'selectMoreTool', 'calcInstallment', 'calcLoan']) {
     context[name] = (...args) => { calls[name] = args; };
   }
@@ -49,13 +49,15 @@ assert.ok(result.calls.toggleVariable);
 assert.equal(result.fields['inst-payments-var'].value.split('\n').length, 3);
 result = restore('?tab=loan&amount=120000000&rate=0&term=24&grace=3&gtype=accumulate');
 assert.equal(result.fields['loan-amount'].value, '120000000');
-assert.equal(result.fields['loan-rate'].value, '0');
+assert.deepEqual(result.calls.setLoanRateFromAnnual, ['0', null]);
 assert.equal(result.fields['loan-n'].value, '24');
 assert.equal(result.fields['loan-grace'].value, '3');
 assert.deepEqual(result.calls.switchTab, ['loan']);
 assert.ok(result.calls.toggleGrace);
 assert.equal(result.calls.calcLoan, undefined);
 assert.ok(restore('?tab=loan&amount=120000000&rate=0&term=24&shared=1').calls.calcLoan);
+assert.deepEqual(restore('?tab=loan&rate=24&rateUnit=monthly').calls.setLoanRateFromAnnual, ['24', 'monthly']);
+assert.deepEqual(restore('?tab=loan&rateUnit=monthly').calls.setLoanRateFromAnnual, ['', 'monthly']);
 assert.deepEqual(restore('?inst=loan').fields, {});
 assert.deepEqual(restore('').fields, {});
 console.log('Passed: URL fields and modes restore without shared=1; shared links still calculate.');

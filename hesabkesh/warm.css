@@ -62,6 +62,52 @@ label span.hint { font-size:12px; }
 .preset-btn { min-height:46px; }
 .preset-btn strong { font-size:13px; }
 .grace-toggle { font-size:13px; min-height:44px; }
+.loan-rate-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  margin-bottom:7px;
+}
+.loan-rate-heading label { margin:0; }
+.loan-rate-period {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  padding:0 3px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  background:#ece5d9;
+}
+.loan-rate-period::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:3px;
+  inline-size:calc(50% - 3px);
+  border-radius:inherit;
+  background:var(--primary-dark);
+  transition:inset-inline-start .18s ease;
+}
+.loan-rate-period:has(#loan-rate-monthly.active)::before { inset-inline-start:50%; }
+.loan-rate-period button {
+  min-block-size:42px;
+  padding:0 10px;
+  border:0;
+  border-radius:inherit;
+  background:transparent;
+  color:var(--text);
+  font-family:inherit;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+}
+.loan-rate-period button.active { color:#fff; }
+@media (forced-colors:active) {
+  .loan-rate-period button.active { outline:1px solid ButtonText; outline-offset:-3px; }
+}
 .example-picker { margin:14px 0 20px; }
 .example-picker > summary { color:var(--primary); font-size:13px; cursor:pointer; padding:8px 0; }
 .example-picker[open] > summary { margin-bottom:8px; }

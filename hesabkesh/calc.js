@@ -252,7 +252,9 @@ function loan(inp) {
     return { error: 'مبلغ وام باید عددی بزرگ‌تر از صفر باشد.' };
   }
   if (rateAnn < 0 || rateAnn > 300) {
-    return { error: 'نرخ سود باید از صفر تا ۳۰۰ درصد باشد.' };
+    return { error: inp.ratePeriod === 'monthly'
+      ? 'نرخ سود ماهانه باید از صفر تا ۲۵ درصد باشد.'
+      : 'نرخ سود سالانه باید از صفر تا ۳۰۰ درصد باشد.' };
   }
   if (n < 1 || n > 360 || Math.floor(n) !== n) {
     return { error: 'مدت وام باید به ماه کامل و بین ۱ تا ۳۶۰ ماه باشد.' };
@@ -319,7 +321,7 @@ function loan(inp) {
     ear: ear,
     totalPaid: totalPaid,
     extra: extra,
-    summaryLead: `با ${methodLabel}، نرخ اعلامی <strong>${fmtPct(rateAnn)}</strong> به هزینه واقعی <strong>${fmtPct(ear)}</strong> می‌رسد. اضافه‌پرداخت کل شما <strong>${fmt(extra)}</strong> است.`
+    summaryLead: `با ${methodLabel}، نرخ اسمی سالانهٔ <strong>${fmtPct(rateAnn)}</strong> به هزینه واقعی <strong>${fmtPct(ear)}</strong> می‌رسد. اضافه‌پرداخت کل شما <strong>${fmt(extra)}</strong> است.`
   };
 }
 

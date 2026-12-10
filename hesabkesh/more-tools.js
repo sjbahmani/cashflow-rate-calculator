@@ -1,6 +1,6 @@
 import {compound, investmentReturn} from './investment-math.js?v=0721f7ce3b';
 import {solarDate, parseSolarDate} from './tools-dates.js?v=e771544ba7';
-import calc from './calc.js?v=c3213e5aa3';
+import calc from './calc.js?v=4f9c267fd2';
 import {persianDigits, formatNumberInput} from './number-display.js?v=7a03725f37';
 const $ = id => document.getElementById(id);
 const number = input => calc.parseNumberInput(input.value);
