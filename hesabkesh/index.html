@@ -124,7 +124,7 @@
   })();
 </script>
 <link rel="stylesheet" href="./base.css?v=47b2c80b6a">
-<link rel="stylesheet" href="./warm.css?v=863a2263ce">
+<link rel="stylesheet" href="./warm.css?v=eaf6e546d6">
 </head>
 <body>
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -371,19 +371,20 @@
         </div>
         <p class="choice-help">از نرخ اعلام‌شده، مبلغ قسط را تخمین می‌زنیم؛ اگر مبلغ قسط را داری، همان را وارد کن.</p>
       </div>
-      <div class="row-2">
+      <div class="field">
+        <label id="loan-rate-period-label">واحد نرخ سود</label>
+        <div class="choice-group loan-rate-period" role="group" aria-labelledby="loan-rate-period-label">
+          <button type="button" id="loan-rate-annual" class="choice-btn active" aria-pressed="true" onclick="setLoanRatePeriod('annual')">سالانه</button>
+          <button type="button" id="loan-rate-monthly" class="choice-btn" aria-pressed="false" onclick="setLoanRatePeriod('monthly')">ماهانه</button>
+        </div>
+      </div>
+      <div class="row-2 loan-rate-fields">
         <div class="field">
-          <div class="loan-rate-heading">
-            <label for="loan-rate"><span id="loan-rate-label">نرخ سود سالانه</span> <span class="hint">(٪)</span></label>
-            <div class="loan-rate-period" role="group" aria-label="واحد نرخ سود">
-              <button type="button" id="loan-rate-annual" class="active" aria-pressed="true" onclick="setLoanRatePeriod('annual')">سالانه</button>
-              <button type="button" id="loan-rate-monthly" aria-pressed="false" onclick="setLoanRatePeriod('monthly')">ماهانه</button>
-            </div>
-          </div>
+          <label for="loan-rate"><span id="loan-rate-label">نرخ سود سالانه</span> <span class="hint">(٪)</span></label>
           <input type="text" inputmode="decimal" id="loan-rate" data-fmt="rate" placeholder="مثلاً ۲۴" autocomplete="off">
         </div>
         <div class="field">
-          <label>مدت کل وام <span class="hint">(ماه، با احتساب دورهٔ تنفس)</span></label>
+          <label for="loan-n">مدت کل وام <span class="hint">(ماه، با احتساب دورهٔ تنفس)</span></label>
           <input type="text" inputmode="numeric" id="loan-n" data-fmt="count" placeholder="مثلاً ۳۶" autocomplete="off">
         </div>
       </div>
@@ -961,6 +962,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=52a699d6bd"></script>
+<script defer src="./browser.js?v=9982ceacec"></script>
 </body>
 </html>

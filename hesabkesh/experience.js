@@ -148,7 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (example) {
         clearSelectedExample(prefix);
         example.classList.add('selected'); example.setAttribute('aria-pressed', 'true');
-      } else if (event.target.closest('.choice-btn,.grace-toggle,.reset-btn')) {
+      } else if (event.target.closest('.choice-btn,.grace-toggle,.reset-btn') &&
+                 !event.target.closest('.loan-rate-period')) {
         clearSelectedExample(prefix);
       }
     });
