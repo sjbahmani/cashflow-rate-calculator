@@ -548,13 +548,18 @@ function openLoanByPayment() {
   selectLoanEntry('payment');
 }
 
-function loadLoanPreset(amount, rate, n, type) {
+function loadLoanPreset(amount, rate, n, type, grace = 0, graceType = 'accumulate') {
   setFmtValue('loan-amount', amount, 'money');
   setLoanRateFromAnnual(String(rate), loanRatePeriod);
   setFmtValue('loan-n', n, 'count');
   setLoanType(type);
   const panel = document.getElementById('grace-panel');
-  if (panel.classList.contains('open')) toggleGrace();
+  const hasGrace = grace > 0;
+  if (panel.classList.contains('open') !== hasGrace) toggleGrace();
+  if (hasGrace) {
+    setFmtValue('loan-grace', grace, 'count');
+    setSelectIfValid('loan-grace-type', graceType);
+  }
   calcLoan();
   announcePresetResult('loan');
 }
@@ -775,7 +780,7 @@ function restoreFromUrl() {
   const p = new URLSearchParams(location.search);
   const example = new URLSearchParams(document.body.dataset.preset || '');
   if (!['tab', 'cash', 'amount', 'inst', 'tool', 'calc', 'article'].some(key => p.has(key))) {
-    for (const key of ['tab', 'inst', 'tool']) {
+    for (const key of ['tab', 'inst', 'tool', 'type', 'grace', 'gtype']) {
       if (!p.has(key) && example.has(key)) p.set(key, example.get(key));
     }
   }

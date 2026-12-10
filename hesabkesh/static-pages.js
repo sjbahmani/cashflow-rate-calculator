@@ -1,5 +1,5 @@
 // Landing-page navigation for a plain static server. Production uses og.js.
-import pages from './pages.js?v=1404b6adf9';
+import pages from './pages.js?v=709f0495b3';
 
 export default function prepareStaticPages() {
   if (document.body.dataset.rendered === 'server') return;
@@ -21,7 +21,7 @@ export default function prepareStaticPages() {
   });
   const entry = new URL('./index.html', location.href);
   function prepareLinks() {
-    document.querySelectorAll('.seo-content a[href^="/"]').forEach(link => {
+    document.querySelectorAll('.seo-content a[href^="/"], .calculator-directory a[href^="/"]').forEach(link => {
       const path = new URL(link.getAttribute('href'), location.href).pathname;
       if (path !== '/' && !pages[path]) return;
       const target = new URL(entry.href);
@@ -42,16 +42,8 @@ export default function prepareStaticPages() {
   document.querySelector('.hero-subtitle').textContent = landing.answer;
   document.querySelector('.hero-description').textContent = landing.intro;
   document.body.dataset.preset = landing.preset;
-  const heading = document.getElementById('seo-title');
-  const grid = document.querySelector('.seo-grid');
-  let node = heading;
-  while (node && node !== grid) {
-    const next = node.nextSibling;
-    node.remove();
-    node = next;
-  }
   // Trusted repository-authored markup, shared with the server renderer.
-  grid.insertAdjacentHTML('beforebegin', landing.body);
+  document.getElementById('calculator-guide').innerHTML = landing.body.trim();
   const canonical = 'https://hesabkesh.ir' + path;
   document.getElementById('website-schema')?.remove();
   const schemaElement = document.getElementById('calculator-schema');

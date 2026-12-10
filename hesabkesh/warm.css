@@ -17,7 +17,12 @@ html{background:var(--bg);color-scheme:light;scroll-padding-top:25px}body{backgr
 .rate-guide-body .ref-baseline { margin-top: 16px; }
 .rate-guide-body .ref-bands { gap: 12px; margin: 20px 0; }
 
-/* A quieter footer: two reading links and three optional sections. */
+/* Links and guides below the calculator. */
+.calculator-directory { margin:22px 0 0; padding:20px 0; border-top:1px solid var(--border); }
+.calculator-directory h2 { font-size:17px; margin-bottom:12px; }
+.calculator-directory .page-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:0 12px; padding:0; list-style:none; }
+.calculator-directory a { display:flex; align-items:center; min-height:44px; padding:6px 0; color:var(--primary-dark); font-size:13px; overflow-wrap:anywhere; }
+.articles-view .calculator-directory { display:none; }
 .learning { padding: 22px 0; margin: 12px 0 0; border-bottom: 0; }
 .learning-heading { margin-bottom: 14px; }
 .learning h2 { font-size: 17px; letter-spacing: -.3px; font-weight: 800; }
@@ -28,13 +33,22 @@ html{background:var(--bg);color-scheme:light;scroll-padding-top:25px}body{backgr
 .learning-grid h3 { font-size: 14px; font-weight: 600; margin: 0; line-height: 1.9; }
 .learning-grid h3 span { color: var(--primary); margin-inline-start: 6px; }
 .seo-content { margin: 0; padding: 0; border: 0; }
+.calculator-guide { padding:20px 0; border-top:1px solid var(--border); }
+.seo-content .calculator-guide h2,
+.seo-content .calculator-guide h3 { color:var(--text); }
+.calculator-guide h3 { margin-top:20px; }
+.calculator-guide .guide-table { width:100%; table-layout:fixed; border-collapse:collapse; margin-bottom:14px; font-size:13px; line-height:1.55; }
+.guide-table caption { text-align:start; color:var(--muted); margin-bottom:8px; }
+.guide-table th, .guide-table td { border-bottom:1px solid var(--border); padding:8px 4px; text-align:center; }
+.guide-table thead { background:var(--card-solid); }
+.guide-example-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); gap:8px; margin-bottom:14px; }
+.guide-example-actions .tool-example { margin:0; text-align:center; }
 .footer-disclosure { border-top: 1px solid var(--border); }
 .footer-disclosure > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; padding: 16px 0; font-size: 12px; font-weight: 650; }
 .footer-disclosure > summary::-webkit-details-marker { display: none; }
 .footer-disclosure > summary::after { content: '+'; font-size: 19px; color: var(--muted); font-weight: 400; }
 .footer-disclosure[open] > summary::after { content: '−'; }
 .footer-disclosure > h2 { margin-top: 12px; font-size: 18px; }
-.footer-disclosure > .page-links { padding: 8px 0 20px; }
 .footer-disclosure > .faq-list { margin: 0 0 20px; }
 .site-footer { margin-top: 0; padding-top: 19px; text-align: center; }
 .art-plus, .art-divide { position: absolute; font-family: 'Vazirmatn', sans-serif; font-weight: 700; line-height: 1; }

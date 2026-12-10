@@ -85,7 +85,8 @@ function applyLanding(html, path, lp) {
     schema.description = lp.description;
     return start + '\n' + JSON.stringify(schema).replace(/</g, '\\u003c') + '\n' + end;
   });
-  html = html.replace(/<h2 id="seo-title">[\s\S]*?(?=<div class="seo-grid">)/, () => lp.body.trim() + '\n\n    ');
+  html = fill(html, /(<section id="calculator-guide"[^>]*>)[\s\S]*?(<\/section><!-- \/calculator-guide -->)/,
+    '\n' + lp.body.trim() + '\n    ');
   return html.replace('<body>', () => '<body data-preset="' + escapeAttr(lp.preset) + '">');
 }
 

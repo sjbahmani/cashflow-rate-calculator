@@ -104,6 +104,15 @@ assert.equal(restore('?cash=10000000&mode=variable&var=6000000.5,0,6000000').fie
 console.log('Passed: investment tool routing and localized variable-payment URL restoration.');
 
 // Direct landing URLs initialize the matching calculator without overwriting shared state.
+const gracePreset = 'tab=loan&type=on-balance&grace=3&gtype=accumulate';
+result = restore('', gracePreset);
+assert.deepEqual(result.calls.switchTab, ['loan']);
+assert.deepEqual(result.calls.setLoanType, ['on-balance']);
+assert.equal(result.fields['loan-grace'].value, '3');
+assert.deepEqual(result.calls.setSelectIfValid, ['loan-grace-type', 'accumulate']);
+result = restore('?tab=loan&type=on-principal', gracePreset);
+assert.deepEqual(result.calls.setLoanType, ['on-principal']);
+assert.equal(result.fields['loan-grace'], undefined);
 for (const query of ['', '?utm_source=search', '?page=bank-loan']) {
   assert.deepEqual(restore(query, 'tab=loan&amount=300000000').calls.switchTab, ['loan']);
   assert.deepEqual(restore(query, 'inst=loan&cash=50000000').calls.setInstallmentKind, ['loan']);

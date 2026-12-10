@@ -50,6 +50,13 @@ const phone=calc.installment({cash:60000000,down:0,payment:6200000,n:12,mode:'pa
 assert.equal(phone.totalPaid,74400000);assert.equal(phone.extra,14400000);
 const fee=calc.installment({cash:50000000,down:3000000,payment:5000000,n:12,mode:'payment',kind:'loan'});
 assert.equal(fee.totalPaid,63000000);assert.equal(fee.extra,13000000);assert.equal(fee.financedAmount,47000000);
+assert.equal(calc.fmtPct(fee.ear), '۵۹٫۶٪');
+const graceExample = { amount:120000000, rateAnn:18, n:24, grace:3, loanType:'on-balance' };
+const accumulated = calc.loan({ ...graceExample, graceType:'accumulate' });
+const interestOnly = calc.loan({ ...graceExample, graceType:'interest-only' });
+assert.deepEqual([accumulated, interestOnly].map(result => [
+ Math.round(result.gracePmt), Math.round(result.payment), Math.round(result.totalPaid), calc.fmtPct(result.ear),
+]), [[0, 7010081, 147211697, '۱۹٫۶٪'], [1800000, 6703859, 146181048, '۱۹٫۶٪']]);
 assert.equal(calc.loan({amount:120000000,rateAnn:0,n:24,grace:0,loanType:'on-balance'}).payment,5000000);
 assert.equal(calc.loan({amount:300000000,rateAnn:0,n:120,grace:0,loanType:'on-balance'}).payment,2500000);
 console.log('Passed: canonical article links on every page, actual content-based asset versions, module syntax, and independently checked guide examples.');

@@ -13,6 +13,7 @@ const sitemap = read('hesabkesh/sitemap.xml');
 const nginx = read('hesabkesh.nginx.conf');
 const normalized = nginx.match(/location ~ \^\/\(([^)]+)\)/)[1].split('|');
 const titles = new Set(), descriptions = new Set(), headings = new Set();
+const directory = template.match(/<nav class="calculator-directory"[^>]*>([\s\S]*?)<\/nav>/)[1];
 for (const [path, landing] of Object.entries(pages)) {
   let html;
   context.page({ uri: path, args: {}, headersOut: {}, variables: { document_root: '.', request_uri: path },
@@ -22,7 +23,8 @@ for (const [path, landing] of Object.entries(pages)) {
   assert.equal(html.match(/<p class="hero-subtitle">([^<]+)<\/p>/)[1], landing.answer);
   assert.equal(html.match(/<p class="hero-description">([^<]+)<\/p>/)[1], landing.intro);
   assert.equal([...html.matchAll(/<h1\b/g)].length, 1);
-  assert.ok(html.includes(landing.body.trim()));
+  const guide = html.match(/<section id="calculator-guide"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.equal(guide.trim(), landing.body.trim());
   assert.ok(html.includes('data-rendered="server"'));
   assert.ok(html.includes('data-preset="' + landing.preset.replaceAll('&', '&amp;') + '"'));
   assert.ok(html.includes('<link rel="canonical" href="https://hesabkesh.ir' + path + '">'));
@@ -33,7 +35,7 @@ for (const [path, landing] of Object.entries(pages)) {
   assert.equal(app.name, landing.question + ' | حساب کش');
   assert.equal(app.description, landing.description);
   assert.ok(sitemap.includes('<loc>https://hesabkesh.ir' + path + '</loc>'));
-  assert.ok(template.includes('href="' + path + '"'), 'each landing has a crawlable internal link');
+  assert.ok(directory.includes('href="' + path + '"'), 'each landing is discoverable in the visible directory');
   assert.ok(normalized.includes(path.slice(1)), 'trailing slash redirects cover every landing');
   titles.add(landing.title); descriptions.add(landing.description); headings.add(landing.question);
 }
