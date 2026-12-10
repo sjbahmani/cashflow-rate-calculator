@@ -171,21 +171,22 @@ for (const prefix of ['compound','return']) {
 $('compound-form').addEventListener('submit',event => {
   event.preventDefault(); invalidate('compound');
   try {
-    const principal = readRequired('compound-principal','مبلغ اولیه');
-    const inputYield = readRequired('compound-yield','سود ماهانه');
+    const principal = readRequired('compound-principal','سرمایهٔ اولیه');
+    const yieldLabel = compoundMode === 'amount' ? 'مبلغ سود ماه اول' : 'نرخ سود ماهانه';
+    const inputYield = readRequired('compound-yield',yieldLabel);
     const months = readRequired('compound-months','مدت سرمایه‌گذاری');
-    requireCondition('compound-principal', principal > 0, 'مبلغ اولیه باید بیشتر از صفر باشد.');
-    requireCondition('compound-principal', principal <= Number.MAX_SAFE_INTEGER, 'مبلغ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-    requireCondition('compound-yield', inputYield >= 0, 'سود ماهانه باید صفر یا بیشتر باشد.');
+    requireCondition('compound-principal', principal > 0, 'سرمایهٔ اولیه باید بیشتر از صفر باشد.');
+    requireCondition('compound-principal', principal <= Number.MAX_SAFE_INTEGER, 'سرمایهٔ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
+    requireCondition('compound-yield', inputYield >= 0, yieldLabel+' باید صفر یا بیشتر باشد.');
     requireCondition('compound-months', Number.isInteger(months) && months >= 1 && months <= 1200, 'مدت را به تعداد ماه کامل، بین ۱ تا ۱۲۰۰ وارد کن.');
     const monthlyRate = compoundMode === 'amount' ? inputYield / principal : inputYield / 100;
     const result = compound({principal,monthlyRate,months});
     renderMoneyHeadline(result.finalValue); setText('compound-base',money(principal));
     renderInvestmentChart('compound',principal,result.finalValue);
     renderReturnReference('compound', result.annualRate);
-    setText('compound-profit',money(result.profit)); setText('compound-extra',money(result.compoundExtra));
+    setText('compound-profit',money(result.profit)); setText('compound-simple',money(result.simpleValue));
+    setText('compound-extra',money(result.compoundExtra));
     setText('compound-annual',percent(result.annualRate));
-    setText('compound-summary','پس از '+calc.toPersian(months)+' ماه، با نرخ ثابت ماهانهٔ '+percent(monthlyRate)+'، موجودی تو به '+money(result.finalValue)+' می‌رسد. بدون سرمایه‌گذاری دوبارهٔ سود، مجموع اصل و سود '+money(result.simpleValue)+' بود.');
     showResult('compound');
   } catch(error) { showError('compound',error); }
 });
@@ -211,7 +212,9 @@ $('return-form').addEventListener('submit',event => {
     renderInvestmentChart('investment',result.total,finalValue);
     setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
     setText('investment-growth',percent(result.totalReturn));
-    setText('investment-summary','از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است. این بازده سالانه با زمان ورود پول وزن‌دهی شده و با درصد سود کل دوره فرق دارد.'+(result.days<365 ? ' دوره کمتر از یک سال است؛ نرخ سالانه معادل‌سازی شده است.' : ''));
+    const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
+    const annualized = result.days < 365 ? ' این نرخ، معادل سالانهٔ بازده همین دورهٔ کوتاه است.' : '';
+    setText('investment-summary',period+annualized);
     showResult('return');
   } catch(error) { showError('return',error); }
 });

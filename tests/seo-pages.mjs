@@ -27,9 +27,10 @@ for (const [path, landing] of Object.entries(pages)) {
   assert.ok(html.includes('data-preset="' + landing.preset.replaceAll('&', '&amp;') + '"'));
   assert.ok(html.includes('<link rel="canonical" href="https://hesabkesh.ir' + path + '">'));
   const schemas = [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  assert.ok(!schemas.some(s => s['@type'] === 'WebSite'), 'site-name schema belongs on the homepage');
   const app = schemas.find(s => s['@type'] === 'WebApplication');
   assert.equal(app.url, 'https://hesabkesh.ir' + path);
-  assert.equal(app.name, landing.question + ' | حساب‌کش');
+  assert.equal(app.name, landing.question + ' | حساب کش');
   assert.equal(app.description, landing.description);
   assert.ok(sitemap.includes('<loc>https://hesabkesh.ir' + path + '</loc>'));
   assert.ok(template.includes('href="' + path + '"'), 'each landing has a crawlable internal link');

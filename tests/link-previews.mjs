@@ -43,7 +43,7 @@ function checkPreview(body, expected) {
   assert.ok(meta(body, 'property', 'og:description'));
   assert.equal(meta(body, 'property', 'og:type'), expected.type || 'website');
   assert.equal(meta(body, 'property', 'og:locale'), 'fa_IR');
-  assert.equal(meta(body, 'property', 'og:site_name'), 'حساب‌کش');
+  assert.equal(meta(body, 'property', 'og:site_name'), 'حساب کش');
   assert.equal(meta(body, 'property', 'og:url').replaceAll('&amp;', '&'), expected.url);
   assert.equal(meta(body, 'property', 'og:image'), 'https://hesabkesh.ir/og-image.png');
   assert.equal(meta(body, 'property', 'og:image:secure_url'), 'https://hesabkesh.ir/og-image.png');
@@ -60,13 +60,22 @@ function checkPreview(body, expected) {
 
 const home = render();
 checkPreview(home.body, { url: home.url });
+assert.match(home.body, /<title>حساب کش \| /);
+assert.match(home.body, /<a class="wordmark"[^>]*><strong>حساب کش<\/strong>/);
+const homeSchemas = [...home.body.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+  .map(match => JSON.parse(match[1]));
+const siteNames = homeSchemas.filter(schema => schema['@type'] === 'WebSite');
+assert.equal(siteNames.length, 1);
+assert.equal(siteNames[0].name, 'حساب کش');
+assert.deepEqual(siteNames[0].alternateName, ['حساب‌کش', 'Hesabkesh']);
+assert.equal(siteNames[0].url, 'https://hesabkesh.ir/');
 for (const [path, landing] of Object.entries(pages)) {
   const page = render(path);
   checkPreview(page.body, { url: page.url });
   assert.equal(meta(page.body, 'property', 'og:title'), landing.title);
   assert.equal(meta(page.body, 'property', 'og:description'), landing.description);
 }
-console.log('Passed: home and every landing page have complete large-image social previews.');
+console.log('Passed: home has the preferred site name and aliases; home and landing pages have complete large-image social previews.');
 
 const calculator = render('/', { cash: '30000000', pmt: '3800000', n: '10', shared: '1' });
 checkPreview(calculator.body, { url: calculator.url });

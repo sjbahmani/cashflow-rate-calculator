@@ -1,5 +1,5 @@
 // Landing-page navigation for a plain static server. Production uses og.js.
-import pages from './pages.js?v=c5ddd4381c';
+import pages from './pages.js?v=1404b6adf9';
 
 export default function prepareStaticPages() {
   if (document.body.dataset.rendered === 'server') return;
@@ -53,9 +53,10 @@ export default function prepareStaticPages() {
   // Trusted repository-authored markup, shared with the server renderer.
   grid.insertAdjacentHTML('beforebegin', landing.body);
   const canonical = 'https://hesabkesh.ir' + path;
+  document.getElementById('website-schema')?.remove();
   const schemaElement = document.getElementById('calculator-schema');
   const schema = JSON.parse(schemaElement.textContent);
-  schema.name = landing.question + ' | حساب‌کش';
+  schema.name = landing.question + ' | حساب کش';
   schema.url = canonical;
   schema.description = landing.description;
   schemaElement.textContent = JSON.stringify(schema);

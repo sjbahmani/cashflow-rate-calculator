@@ -37,7 +37,7 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.equal(schemas[0]['@type'], 'Article');
   assert.equal(schemas[0].headline, title);
   assert.equal(schemas[0].mainEntityOfPage, 'https://hesabkesh.ir/articles/' + id.slice(8));
-  assert.equal(schemas[0].author.name, 'حساب‌کش');
+  assert.equal(schemas[0].author.name, 'حساب کش');
   assert.equal(schemas[0].author.url, 'https://hesabkesh.ir/about#about-team');
   assert.match(schemas[0].dateModified, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(response.includes('<time datetime="' + schemas[0].dateModified + '">'));

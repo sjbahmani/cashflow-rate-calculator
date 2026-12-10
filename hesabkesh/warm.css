@@ -245,12 +245,10 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 .tools-tabs {
   display:grid;
   grid-template-columns:1fr 1fr;
-  direction:ltr;
   width:calc((100% - 28px) * .5744680851);
   max-width:none;
   margin:0 0 18px auto;
 }
-.tools-tabs .choice-btn { direction:rtl; }
 .tool-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:28px; align-items:start; }
 @media(min-width:681px) and (max-width:900px) {
   .tools-tabs { width:calc((100% - 18px) * .5454545455); }
@@ -258,7 +256,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 }
 .calculator-workspace .tool-layout .form-card { grid-column:auto; grid-row:auto; }
 .tool-result-column { min-width:0; }
-.tools-receipt .choice-help { margin-top:18px; line-height:2; }
+.tools-receipt .choice-help { margin-top:8px; line-height:2; }
+.tools-receipt .investment-period { text-align:center; }
 .tool-example, .tool-add { font-family:inherit; background:transparent; border:1px solid var(--border); border-radius:4px; color:var(--primary); padding:10px 13px; cursor:pointer; font-size:12px; min-height:44px; margin-bottom:18px; }
 .tool-example { width:100%; text-align:right; }
 .tool-add { width:100%; border-style:dashed; }
@@ -287,7 +286,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 .tools-receipt .result-summary .verdict-title { display:inline-block; }
 .tools-receipt .result-summary .receipt-neutral { background:#eee8dc; color:var(--muted) !important; }
 .tools-receipt .result-row:not(.receipt-rate) .value { white-space:normal; text-align:left; }
-.tools-receipt .receipt-details .choice-help { margin-top:10px; }
 @media(max-width:680px) {
   .tools-receipt .tool-headline .receipt-money { font-size:clamp(28px,9vw,48px); }
 }

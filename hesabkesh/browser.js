@@ -421,11 +421,11 @@ const exports = {};
 // Landing pages rendered by og.js from the index.html template. preset uses the shared-link query format.
 exports.default = {
   '/installment-purchase': {
-    title: 'محاسبه سود خرید اقساطی با پیش‌پرداخت | حساب‌کش',
+    title: 'محاسبه سود خرید اقساطی با پیش‌پرداخت | حساب کش',
     description: 'محاسبه آنلاین سود خرید اقساطی با قیمت نقدی، پیش‌پرداخت و مبلغ و تعداد اقساط؛ مشاهده مجموع پرداخت‌ها، اضافه‌پرداخت و نرخ مؤثر سالانه. رایگان و بدون ثبت‌نام.',
     question: 'محاسبه سود خرید اقساطی',
     answer: 'با پیش‌پرداخت، قسط ثابت یا اقساط متغیر',
-    intro: 'فروشنده معمولاً فقط مبلغ قسط را می‌گوید. حساب‌کش از قیمت نقدی، پیش‌پرداخت و اقساط، نرخ مؤثر سالانه و مبلغ اضافه‌ای را که می‌دهی حساب می‌کند.',
+    intro: 'فروشنده معمولاً فقط مبلغ قسط را می‌گوید. حساب کش از قیمت نقدی، پیش‌پرداخت و اقساط، نرخ مؤثر سالانه و مبلغ اضافه‌ای را که می‌دهی حساب می‌کند.',
     preset: 'cash=80000000&down=20000000&pmt=5800000&n=12',
     body: `
     <h2 id="seo-title">سود خرید قسطی را چطور حساب کنیم؟</h2>
@@ -435,7 +435,7 @@ exports.default = {
     </p>
     <p>
       دو پیشنهاد با اضافه‌پرداخت یکسان می‌توانند نرخ سود کاملاً متفاوتی داشته باشند، چون مدت بازپرداخت و زمان قسط‌ها فرق دارد.
-      حساب‌کش <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> را حساب می‌کند تا خرید قسطی را با وام بانکی یا پیشنهاد فروشگاه دیگر منصفانه مقایسه کنی.
+      حساب کش <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> را حساب می‌کند تا خرید قسطی را با وام بانکی یا پیشنهاد فروشگاه دیگر منصفانه مقایسه کنی.
     </p>
     <p>
       اگر فروشگاه به‌جای مبلغ قسط، سود کل یا جمع کل پرداخت را اعلام کرده، در فرم بالا گزینه «سود یا اضافه‌پرداخت کل» یا «جمع کل پرداخت» را بزن.
@@ -450,11 +450,11 @@ exports.default = {
   },
 
   '/phone-installments': {
-    title: 'محاسبه سود و اقساط گوشی | حساب‌کش',
+    title: 'محاسبه سود و اقساط گوشی | حساب کش',
     description: 'محاسبه سود خرید اقساطی گوشی با قیمت نقدی، پیش‌پرداخت و اقساط ماهانه؛ مقایسه مجموع هزینه خرید موبایل و نرخ مؤثر سالانه اعتبار.',
     question: 'محاسبه سود و اقساط گوشی',
     answer: 'قیمت نقدی و هزینه خرید اقساطی موبایل را مقایسه کن',
-    intro: 'قیمت نقدی گوشی، پیش‌پرداخت و قسط‌ها را از فروشنده بگیر و اینجا وارد کن؛ حساب‌کش نرخ مؤثر سالانه و اضافه‌پرداخت را نشان می‌دهد.',
+    intro: 'قیمت نقدی گوشی، پیش‌پرداخت و قسط‌ها را از فروشنده بگیر و اینجا وارد کن؛ حساب کش نرخ مؤثر سالانه و اضافه‌پرداخت را نشان می‌دهد.',
     preset: 'cash=60000000&pmt=6200000&n=12',
     body: `
     <h2 id="seo-title">خرید قسطی گوشی؛ قبل از خرید چه چیزی را بسنجیم؟</h2>
@@ -476,11 +476,11 @@ exports.default = {
   },
 
   '/bank-loan': {
-    title: 'محاسبه اقساط وام بانکی و سود پرداختی | حساب‌کش',
+    title: 'محاسبه اقساط وام بانکی و سود پرداختی | حساب کش',
     description: 'محاسبه آنلاین اقساط وام بانکی با مبلغ وام، نرخ سود و مدت بازپرداخت؛ مشاهده قسط ماهانه، مجموع سود و نرخ مؤثر سالانه، با امکان محاسبه دوره تنفس.',
     question: 'محاسبه اقساط وام بانکی',
     answer: 'قسط ماهانه، مجموع سود و نرخ مؤثر سالانه',
-    intro: 'مبلغ وام، نرخ سود اعلامی و مدت بازپرداخت را وارد کن؛ حساب‌کش قسط ماهانه، کل اضافه‌پرداخت و نرخ مؤثر سالانه را محاسبه می‌کند.',
+    intro: 'مبلغ وام، نرخ سود اعلامی و مدت بازپرداخت را وارد کن؛ حساب کش قسط ماهانه، کل اضافه‌پرداخت و نرخ مؤثر سالانه را محاسبه می‌کند.',
     preset: 'tab=loan&amount=500000000&rate=23&term=60',
     body: `
     <h2 id="seo-title">محاسبه قسط و سود وام بانکی</h2>
@@ -490,7 +490,7 @@ exports.default = {
     </p>
     <p>
       به همین دلیل وامی با نرخ اعلامی ۲۳ درصد می‌تواند در عمل هزینه‌ای بسیار بالاتر داشته باشد.
-      حساب‌کش <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> را نشان می‌دهد تا بدانی وام واقعاً چقدر برایت تمام می‌شود. اگر وام دوره تنفس دارد، آن را هم در فرم بالا وارد کن.
+      حساب کش <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> را نشان می‌دهد تا بدانی وام واقعاً چقدر برایت تمام می‌شود. اگر وام دوره تنفس دارد، آن را هم در فرم بالا وارد کن.
     </p>
     <h3>مثال وام با سود صفر</h3>
     <p>برای وام ۱۲۰ میلیون تومانی، نرخ سود صفر و ۲۴ قسط ماهانه، بدون تنفس یا هزینه جانبی، هر قسط ۵ میلیون تومان و مجموع بازپرداخت ۱۲۰ میلیون تومان است. اگر کارمزد اولیه پرداخت کنید، هزینه اعتبار دیگر صفر نیست؛ مبلغ و اقساط واقعی را در حالت «مبلغ هر قسط» وارد کنید.</p>
@@ -502,7 +502,7 @@ exports.default = {
   },
 
   '/marriage-loan': {
-    title: 'محاسبه اقساط وام ازدواج و کل بازپرداخت | حساب‌کش',
+    title: 'محاسبه اقساط وام ازدواج و کل بازپرداخت | حساب کش',
     description: 'برآورد قسط و هزینه وام ازدواج با مبلغ، نرخ و مدت دلخواه؛ برای محاسبه دقیق‌تر نرخ مؤثر، مبلغ و زمان اقساط قرارداد را وارد کن.',
     question: 'محاسبه اقساط وام ازدواج',
     answer: 'قسط ماهانه و کل بازپرداختش را ببین',
@@ -528,11 +528,11 @@ exports.default = {
   },
 
   '/loan-installments': {
-    title: 'محاسبه درصد سود وام از روی مبلغ قسط | حساب‌کش',
+    title: 'محاسبه درصد سود وام از روی مبلغ قسط | حساب کش',
     description: 'محاسبه درصد سود وام از روی مبلغ و تعداد اقساط؛ مبلغ وام و کارمزد اولیه را وارد کن تا مجموع سود پرداختی و نرخ مؤثر سالانه را ببینی.',
     question: 'محاسبه سود وام از روی مبلغ قسط',
     answer: 'با احتساب کارمزد و هزینه اولیه وام',
-    intro: 'مبلغ وام، کارمزد اول کار و مبلغ و تعداد قسط‌ها را وارد کن؛ حساب‌کش نرخ مؤثر سالانه و کل هزینه وام را حساب می‌کند، حتی اگر وام‌دهنده نرخی اعلام نکرده باشد.',
+    intro: 'مبلغ وام، کارمزد اول کار و مبلغ و تعداد قسط‌ها را وارد کن؛ حساب کش نرخ مؤثر سالانه و کل هزینه وام را حساب می‌کند، حتی اگر وام‌دهنده نرخی اعلام نکرده باشد.',
     preset: 'inst=loan&cash=50000000&down=3000000&pmt=5000000&n=12',
     body: `
     <h2 id="seo-title">سود وام را از روی مبلغ قسط چطور حساب کنیم؟</h2>
@@ -557,7 +557,7 @@ exports.default = {
   },
 
   '/compound-interest': {
-    title: 'محاسبه آنلاین سود مرکب | حساب‌کش',
+    title: 'محاسبه آنلاین سود مرکب | حساب کش',
     description: 'محاسبه سود مرکب با سرمایه اولیه، نرخ سود ماهانه و مدت سرمایه‌گذاری؛ مشاهده مبلغ نهایی، سود کل و تفاوت با سود ساده. رایگان و بدون ثبت‌نام.',
     question: 'محاسبه آنلاین سود مرکب',
     answer: 'رشد سرمایه با سرمایه‌گذاری دوباره سود ماهانه',
@@ -580,7 +580,7 @@ exports.default = {
   },
 
   '/investment-return': {
-    title: 'محاسبه بازده سالانه سرمایه‌گذاری با چند واریز | حساب‌کش',
+    title: 'محاسبه بازده سالانه سرمایه‌گذاری با چند واریز | حساب کش',
     description: 'محاسبه بازده سالانه سرمایه‌گذاری با مبلغ و تاریخ شمسی هر واریز و ارزش نهایی دارایی؛ نمایش سود یا زیان کل و نرخ بازده با روش XIRR.',
     question: 'محاسبه بازده سالانه سرمایه‌گذاری',
     answer: 'با درنظرگرفتن تاریخ و مبلغ هر واریز',
@@ -665,9 +665,10 @@ exports.default = function prepareStaticPages() {
   // Trusted repository-authored markup, shared with the server renderer.
   grid.insertAdjacentHTML('beforebegin', landing.body);
   const canonical = 'https://hesabkesh.ir' + path;
+  document.getElementById('website-schema')?.remove();
   const schemaElement = document.getElementById('calculator-schema');
   const schema = JSON.parse(schemaElement.textContent);
-  schema.name = landing.question + ' | حساب‌کش';
+  schema.name = landing.question + ' | حساب کش';
   schema.url = canonical;
   schema.description = landing.description;
   schemaElement.textContent = JSON.stringify(schema);
@@ -1019,7 +1020,7 @@ function updateStoreDerived() {
     : (kind === 'extra'
       ? `با افزودن اضافه‌پرداخت، مجموع کل پرداخت ${fmt(statedTotal)} می‌شود.`
       : `مجموع کل پرداخت اعلام‌شده ${fmt(statedTotal)} است.`);
-  note.innerHTML = `${sourceText} حساب‌کش مبلغ هر قسط را حدود <strong>${fmt(payment)}</strong> در نظر می‌گیرد.`;
+  note.innerHTML = `${sourceText} حساب کش مبلغ هر قسط را حدود <strong>${fmt(payment)}</strong> در نظر می‌گیرد.`;
   note.classList.add('show');
 }
 
@@ -2023,21 +2024,22 @@ for (const prefix of ['compound','return']) {
 $('compound-form').addEventListener('submit',event => {
   event.preventDefault(); invalidate('compound');
   try {
-    const principal = readRequired('compound-principal','مبلغ اولیه');
-    const inputYield = readRequired('compound-yield','سود ماهانه');
+    const principal = readRequired('compound-principal','سرمایهٔ اولیه');
+    const yieldLabel = compoundMode === 'amount' ? 'مبلغ سود ماه اول' : 'نرخ سود ماهانه';
+    const inputYield = readRequired('compound-yield',yieldLabel);
     const months = readRequired('compound-months','مدت سرمایه‌گذاری');
-    requireCondition('compound-principal', principal > 0, 'مبلغ اولیه باید بیشتر از صفر باشد.');
-    requireCondition('compound-principal', principal <= Number.MAX_SAFE_INTEGER, 'مبلغ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-    requireCondition('compound-yield', inputYield >= 0, 'سود ماهانه باید صفر یا بیشتر باشد.');
+    requireCondition('compound-principal', principal > 0, 'سرمایهٔ اولیه باید بیشتر از صفر باشد.');
+    requireCondition('compound-principal', principal <= Number.MAX_SAFE_INTEGER, 'سرمایهٔ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
+    requireCondition('compound-yield', inputYield >= 0, yieldLabel+' باید صفر یا بیشتر باشد.');
     requireCondition('compound-months', Number.isInteger(months) && months >= 1 && months <= 1200, 'مدت را به تعداد ماه کامل، بین ۱ تا ۱۲۰۰ وارد کن.');
     const monthlyRate = compoundMode === 'amount' ? inputYield / principal : inputYield / 100;
     const result = compound({principal,monthlyRate,months});
     renderMoneyHeadline(result.finalValue); setText('compound-base',money(principal));
     renderInvestmentChart('compound',principal,result.finalValue);
     renderReturnReference('compound', result.annualRate);
-    setText('compound-profit',money(result.profit)); setText('compound-extra',money(result.compoundExtra));
+    setText('compound-profit',money(result.profit)); setText('compound-simple',money(result.simpleValue));
+    setText('compound-extra',money(result.compoundExtra));
     setText('compound-annual',percent(result.annualRate));
-    setText('compound-summary','پس از '+calc.toPersian(months)+' ماه، با نرخ ثابت ماهانهٔ '+percent(monthlyRate)+'، موجودی تو به '+money(result.finalValue)+' می‌رسد. بدون سرمایه‌گذاری دوبارهٔ سود، مجموع اصل و سود '+money(result.simpleValue)+' بود.');
     showResult('compound');
   } catch(error) { showError('compound',error); }
 });
@@ -2063,7 +2065,9 @@ $('return-form').addEventListener('submit',event => {
     renderInvestmentChart('investment',result.total,finalValue);
     setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
     setText('investment-growth',percent(result.totalReturn));
-    setText('investment-summary','از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است. این بازده سالانه با زمان ورود پول وزن‌دهی شده و با درصد سود کل دوره فرق دارد.'+(result.days<365 ? ' دوره کمتر از یک سال است؛ نرخ سالانه معادل‌سازی شده است.' : ''));
+    const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
+    const annualized = result.days < 365 ? ' این نرخ، معادل سالانهٔ بازده همین دورهٔ کوتاه است.' : '';
+    setText('investment-summary',period+annualized);
     showResult('return');
   } catch(error) { showError('return',error); }
 });

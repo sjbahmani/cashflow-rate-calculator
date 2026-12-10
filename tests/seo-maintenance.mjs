@@ -33,7 +33,7 @@ for(const uri of urls){
   const expected=createHash('sha256').update(fs.readFileSync(new URL(asset,root))).digest('hex').slice(0,10);
   assert.equal(token,expected,'stale asset version: '+asset);
  }
- assert.ok(html.includes('دربارهٔ حساب‌کش') || uri==='/about');
+ assert.ok(html.includes('دربارهٔ حساب کش') || uri==='/about');
 }
 const bundleCheck=spawnSync(process.execPath,['scripts/build-browser.mjs','--check'],{encoding:'utf8'});
 assert.equal(bundleCheck.status,0,bundleCheck.stderr);

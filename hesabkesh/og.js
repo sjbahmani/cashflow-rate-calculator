@@ -71,6 +71,7 @@ function setPreview(html, title, description, url) {
 }
 
 function applyLanding(html, path, lp) {
+  html = html.replace(/<script id="website-schema" type="application\/ld\+json">[\s\S]*?<\/script>\n/, '');
   html = fill(html, /(<title>)[^<]*(<\/title>)/, escapeAttr(lp.title));
   html = setMeta(html, 'name', 'description', lp.description);
   html = setPreview(html, lp.title, lp.description, SITE + path);
@@ -79,7 +80,7 @@ function applyLanding(html, path, lp) {
   html = fill(html, /(<p class="hero-description">)[\s\S]*?(<\/p>)/, escapeAttr(lp.intro));
   html = html.replace(/(<script id="calculator-schema" type="application\/ld\+json">)[\s\S]*?(<\/script>)/, (match, start, end) => {
     const schema = JSON.parse(match.slice(start.length, -end.length));
-    schema.name = lp.question + ' | حساب‌کش';
+    schema.name = lp.question + ' | حساب کش';
     schema.url = SITE + path;
     schema.description = lp.description;
     return start + '\n' + JSON.stringify(schema).replace(/</g, '\\u003c') + '\n' + end;
@@ -127,7 +128,7 @@ function renderArticle(html, article) {
   let head = html.slice(0, html.indexOf('</head>'));
   head = head.replace(/href="([^"]+)"/g, (match, target) =>
     /^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(target) ? match : 'href="/' + target.replace(/^\.\//, '') + '"');
-  head = fill(head, /(<title>)[^<]*(<\/title>)/, escapeAttr(article.title + ' | حساب‌کش'));
+  head = fill(head, /(<title>)[^<]*(<\/title>)/, escapeAttr(article.title + ' | حساب کش'));
   head = setMeta(head, 'name', 'description', article.description);
   head = setPreview(head, article.title, article.description, url);
   head = setMeta(head, 'property', 'og:type', 'article');
@@ -137,7 +138,7 @@ function renderArticle(html, article) {
     headline: article.title, description: article.description,
     url, mainEntityOfPage: url, inLanguage: 'fa-IR',
     image: SITE + '/og-image.png',
-    publisher: { '@type': 'Organization', name: 'حساب‌کش', url: SITE + '/' }
+    publisher: { '@type': 'Organization', name: 'حساب کش', url: SITE + '/' }
   };
   if (article.author) schema.author = {
     '@type': 'Organization', name: article.author, url: SITE + '/about#about-team'
@@ -145,7 +146,7 @@ function renderArticle(html, article) {
   if (article.modified && /^\d{4}-\d{2}-\d{2}$/.test(article.modified)) schema.dateModified = article.modified;
   head += '\n<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>\n</head>';
   const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
-    .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب‌کش">' +
+    .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب کش">' +
       '<a href="/">محاسبه‌گر</a><a href="/articles">همهٔ مقالات</a></nav>');
   const content = article.content
     .replace(/<h2([^>]*)>[\s\S]*?<\/h2>/, () => '<h1 id="' + article.id + '-title">' + escapeAttr(article.title) + '</h1>')
@@ -176,9 +177,9 @@ function renderArticleIndex(html) {
       '</a></h2><p>' + escapeAttr(article.description) + '</p></section>';
   });
   let output = renderArticle(html, {
-    id: 'article-index', title: 'مقالات و راهنماهای حساب‌کش',
+    id: 'article-index', title: 'مقالات و راهنماهای حساب کش',
     description: 'راهنماهای محاسبه سود وام، نرخ مؤثر سالانه و هزینه خرید اقساطی.',
-    content: '<article class="article-card"><h2>مقالات و راهنماهای حساب‌کش</h2>' + items.join('') + '</article>'
+    content: '<article class="article-card"><h2>مقالات و راهنماهای حساب کش</h2>' + items.join('') + '</article>'
   });
   output = output.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
     .replace(/<nav class="article-related"[\s\S]*?<\/nav>/, '')
@@ -241,7 +242,7 @@ function page(r) {
     // Large-image cards may show only a shortened title, without the description.
     // Put the calculated rate first so the key result survives truncation.
     const rate = isFinite(res.ear) ? calc.fmtPct(res.ear) + ' نرخ مؤثر سالانه' : 'نرخ نیاز به بررسی';
-    const title = rate + ' | ' + p.title + ' ' + TONE_MARK[p.tone] + ' | حساب‌کش';
+    const title = rate + ' | ' + p.title + ' ' + TONE_MARK[p.tone] + ' | حساب کش';
     const description = rate + '؛ ' + res.summaryLead.replace(/<[^>]+>/g, '');
     html = setPreview(html, title, description, SITE + r.variables.request_uri);
   }

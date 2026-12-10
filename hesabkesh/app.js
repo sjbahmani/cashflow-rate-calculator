@@ -322,7 +322,7 @@ function updateStoreDerived() {
     : (kind === 'extra'
       ? `با افزودن اضافه‌پرداخت، مجموع کل پرداخت ${fmt(statedTotal)} می‌شود.`
       : `مجموع کل پرداخت اعلام‌شده ${fmt(statedTotal)} است.`);
-  note.innerHTML = `${sourceText} حساب‌کش مبلغ هر قسط را حدود <strong>${fmt(payment)}</strong> در نظر می‌گیرد.`;
+  note.innerHTML = `${sourceText} حساب کش مبلغ هر قسط را حدود <strong>${fmt(payment)}</strong> در نظر می‌گیرد.`;
   note.classList.add('show');
 }
 
