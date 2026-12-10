@@ -132,7 +132,7 @@
   })();
 </script>
 <link rel="stylesheet" href="./base.css?v=47b2c80b6a">
-<link rel="stylesheet" href="./warm.css?v=761caf5a32">
+<link rel="stylesheet" href="./warm.css?v=a9940fd7dd">
 </head>
 <body>
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -473,7 +473,7 @@
       <div class="tool-layout">
         <form id="compound-form" class="card form-card" novalidate>
           <div class="form-heading"><h2>محاسبهٔ سود مرکب</h2><span>همهٔ مبلغ‌ها به تومان</span></div>
-          <p class="choice-help">اگر نرخ سود ماهانه را می‌دانی، رشد سرمایه‌ات را در صورت سرمایه‌گذاری دوبارهٔ سود برآورد کن.</p>
+          <p class="tool-intro"><strong>اگر سود هر ماه را دوباره سرمایه‌گذاری کنی، سرمایه‌ات چقدر می‌شود؟</strong> در سود مرکب، سود هر ماه به سرمایه اضافه می‌شود و از ماه بعد خودش هم سود می‌سازد. سرمایهٔ اولیه، نرخ سود ماهانه و مدت را وارد کن تا مبلغ پایان دوره و سود کل را ببینی.</p>
           <button class="tool-example" type="button" id="compound-example">مثال ۱۲ماهه با ۱۰۰ میلیون تومان و سود ماهانهٔ ۲٪</button>
           <div class="field"><label for="compound-principal">سرمایهٔ اولیه <span class="hint">(تومان)</span></label><input id="compound-principal" type="text" inputmode="numeric" data-fmt="money" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰" autocomplete="off" required></div>
           <div class="tools-field-label" id="compound-mode-label">از سود ماهانه چه می‌دانی؟</div>
@@ -485,7 +485,7 @@
             <div class="field"><label for="compound-yield" id="compound-yield-label">نرخ سود ماهانه <span class="hint">(٪)</span></label><input id="compound-yield" type="text" inputmode="decimal" placeholder="مثلاً ۲" autocomplete="off" required></div>
             <div class="field"><label for="compound-months">مدت سرمایه‌گذاری <span class="hint">(ماه)</span></label><input id="compound-months" type="text" inputmode="numeric" data-fmt="count" placeholder="مثلاً ۱۲" autocomplete="off" required></div>
           </div>
-          <p class="choice-help" id="compound-assumption">نرخ ماهانه را ثابت می‌گیریم و سود هر ماه به سرمایه اضافه می‌شود. فقط سرمایهٔ اولیه و سود آن در این برآورد لحاظ می‌شوند.</p>
+          <p class="choice-help" id="compound-assumption">اگر مبلغ سود ماه اول را وارد کنی، ابزار نرخ ماهانه را از روی همان مبلغ و سرمایهٔ اولیه حساب می‌کند. برآورد بر پایهٔ یک سرمایهٔ اولیه، نرخ ثابت و سرمایه‌گذاری دوبارهٔ کل سود است.</p>
           <div id="compound-error" class="form-error" role="alert"></div>
           <button class="btn" type="submit">محاسبهٔ سود مرکب</button>
           <button class="reset-btn" type="reset">پاک کردن فرم و شروع از اول</button>
@@ -506,7 +506,11 @@
               <div class="receipt-legend"><span class="chart-base-label">اصل سرمایه</span><span class="chart-profit-label">سود</span></div>
             </div>
           </div>
-          <div class="explainer"><strong>سود ساده و سود مرکب چه فرقی دارند؟</strong><br>در سود ساده فقط سرمایهٔ اولیه سود می‌سازد. در سود مرکب، سود ماه‌های قبل هم سود می‌سازد. این اعداد اثر تورم، مالیات و کارمزد را در نظر نمی‌گیرند.</div>
+          <div class="explainer">
+            <strong>نتیجهٔ سود مرکب را چطور بخوانم؟</strong>
+            <p>با ۱۰۰ میلیون تومان و سود ماهانهٔ ۲٪، در روش ساده هر ماه ۲ میلیون تومان سود می‌گیری. بعد از ۱۲ ماه، مجموع اصل و سود ۱۲۴ میلیون تومان است. اگر هر ماه سود را با همان نرخ دوباره سرمایه‌گذاری کنی، موجودی به حدود ۱۲۶٫۸۲ میلیون تومان می‌رسد. این ۲٫۸۲ میلیون تومان اختلاف، سود اضافهٔ حاصل از سرمایه‌گذاری دوباره است.</p>
+            <p>بازده مؤثر سالانه در این مثال حدود ۲۶٫۸٪ است. این نرخ رشد سرمایه را طی ۱۲ ماه نشان می‌دهد و اعداد پیش از اثر تورم، مالیات و کارمزد هستند.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -514,16 +518,16 @@
       <div class="tool-layout">
         <form id="return-form" class="card form-card" novalidate>
           <div class="form-heading"><h2>بازده سالانهٔ سرمایه‌گذاری</h2><span>همهٔ مبلغ‌ها به تومان</span></div>
-          <p class="choice-help">مبلغ و تاریخ هر بار ورود پول به سرمایه‌گذاری را بنویس. بعد ارزش کل همان سرمایه‌گذاری را در تاریخ دلخواه وارد کن.</p>
-          <button class="tool-example" type="button" id="return-example">یک مثال با دو واریز در دو تاریخ</button>
+          <p class="tool-intro"><strong>سرمایه‌گذاری‌ات تا یک تاریخ مشخص چقدر بازده داشته؟</strong> مبلغ و تاریخ هر بار ورود پول را ثبت کن و ارزش کل همان سرمایه‌گذاری را در تاریخ دلخواه بنویس. ابزار سود یا زیان کل و نرخ بازده معادل یک سال را حساب می‌کند.</p>
+          <button class="tool-example" type="button" id="return-example">مثال سه واریز تا پایان سال ۱۴۰۴</button>
           <p class="choice-help" id="investment-dates-help">تاریخ‌ها را شمسی وارد کن، مثل ۱۴۰۴/۰۸/۰۳.</p>
           <div id="investment-deposits"></div>
           <button class="tool-add" type="button" id="investment-add">+ افزودن واریز</button>
           <div class="row-2 tool-fields">
-            <div class="field"><label for="investment-final-date">تاریخ ارزش‌گذاری <span class="hint">(شمسی)</span></label><input id="investment-final-date" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۳" aria-describedby="investment-dates-help" autocomplete="off" required></div>
-            <div class="field"><label for="investment-final-value">ارزش کل دارایی در این تاریخ <span class="hint">(تومان)</span></label><input id="investment-final-value" type="text" inputmode="numeric" data-fmt="money" placeholder="مثلاً ۲۵۰٬۰۰۰٬۰۰۰" autocomplete="off" required></div>
+            <div class="field"><label for="investment-final-date">تاریخ ارزش‌گذاری <span class="hint">(شمسی)</span></label><input id="investment-final-date" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۳" aria-describedby="investment-dates-help investment-valuation-help" autocomplete="off" required></div>
+            <div class="field"><label for="investment-final-value">ارزش کل دارایی در این تاریخ <span class="hint">(تومان)</span></label><input id="investment-final-value" type="text" inputmode="numeric" data-fmt="money" placeholder="مثلاً ۲۵۰٬۰۰۰٬۰۰۰" aria-describedby="investment-valuation-help" autocomplete="off" required></div>
           </div>
-          <p class="choice-help">این محاسبه برای دوره‌ای است که در آن برداشت یا دریافت سود نقدی نداشته‌ای.</p>
+          <p class="choice-help" id="investment-valuation-help">تاریخ ارزش‌گذاری روزی است که ارزش کل دارایی را اندازه گرفته‌ای. این ابزار برای دوره‌ای با یک یا چند واریز و بدون برداشت یا دریافت سود نقدی در طول دوره است.</p>
           <div id="return-error" class="form-error" role="alert"></div>
           <button class="btn" type="submit">محاسبهٔ بازده سالانه</button>
           <button class="reset-btn" type="reset">پاک کردن فرم و شروع از اول</button>
@@ -544,7 +548,13 @@
               <div class="receipt-legend"><span class="chart-base-label">اصل سرمایه</span><span class="chart-profit-label">سود</span></div>
             </div>
           </div>
-          <div class="explainer"><strong>چرا بازده سالانه با درصد سود کل فرق دارد؟</strong><br>پولی که دیرتر وارد کرده‌ای، زمان کمتری برای رشد داشته است. این ابزار با روش XIRR و سال ۳۶۵روزه، زمان و مبلغ واریزها را لحاظ می‌کند. نتیجه ممکن است منفی باشد؛ برای دوره‌های کوتاه، عدد سالانه می‌تواند خیلی بزرگ شود و پیش‌بینی آینده نیست.<br><a href="https://support.microsoft.com/en-us/excel/functions/xirr-function?nochrome=true" target="_blank" rel="noopener noreferrer">دربارهٔ روش محاسبه</a></div>
+          <div class="explainer">
+            <strong>چرا بازده سالانه با درصد سود کل فرق دارد؟</strong>
+            <p>سود یا زیان کل از کم‌کردن مجموع واریزها از ارزش نهایی به دست می‌آید. درصد سود یا زیان کل دوره، همین اختلاف را نسبت به مجموع واریزها نشان می‌دهد. بازده سالانه مبلغ و تاریخ هر واریز را هم در نظر می‌گیرد، چون پولی که دیرتر وارد شده زمان کمتری برای رشد داشته است.</p>
+            <p><strong>مثال پایان سال ۱۴۰۴</strong> فرض کن ۱۵ اردیبهشت ۲۰ میلیون تومان، ۱۵ شهریور ۱۵ میلیون و ۱۵ آبان ۱۰ میلیون واریز کردی. در ۲۹ اسفند، ارزش کل سرمایه‌گذاری‌ات ۵۴ میلیون تومان است.</p>
+            <p>جمع واریزها ۴۵ میلیون تومان است. تا پایان سال <strong>۹ میلیون تومان سود</strong> کرده‌ای که معادل <strong>۲۰٪ سود کل دوره</strong> است. <strong>بازده سالانه حدود ۳۲٫۱٪</strong> است، چون هر واریز مدت متفاوتی در سرمایه‌گذاری مانده و ابزار بازده را در مقیاس یک سال بیان می‌کند.</p>
+            <p>روش XIRR از سال ۳۶۵روزه استفاده می‌کند. برای دوره‌های کوتاه، حتی تغییر کوچک ارزش دارایی می‌تواند به نرخ سالانهٔ بزرگی تبدیل شود. <a href="https://support.microsoft.com/en-us/excel/functions/xirr-function?nochrome=true" target="_blank" rel="noopener noreferrer">دربارهٔ روش محاسبه</a></p>
+          </div>
         </div>
       </div>
     </section>
@@ -970,6 +980,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=05e0d51000"></script>
+<script defer src="./browser.js?v=fe46c0435c"></script>
 </body>
 </html>

@@ -223,11 +223,12 @@ $('compound-example').addEventListener('click',() => {
   $('compound-yield').value='۲'; $('compound-months').value='۱۲'; $('compound-form').requestSubmit();
 });
 $('return-example').addEventListener('click',() => {
-  const finalDate = parseSolarDate(todaySolar());
   $('investment-deposits').replaceChildren();
-  addDeposit(solarDate(finalDate-730*86400000),'۱۰۰٬۰۰۰٬۰۰۰');
-  addDeposit(solarDate(finalDate-365*86400000),'۱۰۰٬۰۰۰٬۰۰۰');
-  $('investment-final-date').value = persianDigits(solarDate(finalDate)); $('investment-final-value').value='۲۳۱٬۰۰۰٬۰۰۰';
+  addDeposit('۱۴۰۴/۰۲/۱۵', '۲۰٬۰۰۰٬۰۰۰');
+  addDeposit('۱۴۰۴/۰۶/۱۵', '۱۵٬۰۰۰٬۰۰۰');
+  addDeposit('۱۴۰۴/۰۸/۱۵', '۱۰٬۰۰۰٬۰۰۰');
+  $('investment-final-date').value = '۱۴۰۴/۱۲/۲۹';
+  $('investment-final-value').value = '۵۴٬۰۰۰٬۰۰۰';
   $('return-form').requestSubmit();
 });
 document.querySelector('.tools-tabs').addEventListener('keydown',event => {
