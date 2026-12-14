@@ -22,6 +22,12 @@ This repository contains a Persian static website for calculating the real cost 
 - Preserve the existing visual tone: dark, restrained, clear, and practical.
 - Keep accessibility in mind, especially text contrast and control boundaries.
 
+## Form fields
+- A validation message must never move other fields. Check this for every new or changed field, on desktop and on a phone-width screen.
+- Put side-by-side fields in a `.row-2` grid. Each `.field` inside it holds exactly its `<label>`, then its control (input, select or textarea). Insert an inline error (`.inline-field-error`) directly after the control. `warm.css` gives every `.row-2` shared label, control and error rows with CSS subgrid, so a long label or an error under one field leaves the neighbouring input level.
+- Do not put help text, counters or extra wrappers inside a `.field` that sits in a `.row-2`; place them after the row. A field that needs them belongs on its own full-width row.
+- Do not add other two-column field layouts. If one is unavoidable, give it the same subgrid treatment as `.row-2`.
+
 ## Verification
 - After JavaScript or CSS edits, run `node scripts/refresh-asset-versions.mjs` to regenerate `browser.js` and refresh content-based asset URLs. Do not edit `browser.js` directly; its fixed module packager is `../scripts/build-browser.mjs`. This is a maintenance utility; the website still runs without a build step.
 - Run `node tests/seo-maintenance.mjs` for canonical internal links, actual asset versions, script syntax, and guide example calculations, plus the relevant calculator tests. `tests/page-source.mjs` loads the generated `browser.js` for logic tests; server-rendering tests use the raw template.

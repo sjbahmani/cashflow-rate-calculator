@@ -130,19 +130,19 @@ label span.hint { font-size:12px; }
 @media (max-width:680px) {
   .calculator-modes { width:100%; }
 }
-.loan-rate-fields {
-  grid-template-columns:repeat(2, minmax(0, 1fr));
-  align-items:start;
-  row-gap:0;
-}
-/* Share rows so wrapping labels and inline errors keep the inputs level. */
+.loan-rate-fields { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+/* Every two-column field row shares three row tracks: label, control, inline
+   error. A wrapping label or a validation message under one field therefore
+   never moves the neighbouring input. See "Form fields" in AGENTS.md. */
+.row-2 { row-gap:0; }
 @supports (grid-template-rows:subgrid) {
-  .loan-rate-fields > .field {
+  .row-2 { align-items:stretch; }
+  .row-2 > .field {
     display:grid;
     grid-row:span 3;
     grid-template-rows:subgrid;
   }
-  .loan-rate-fields label { align-self:end; }
+  .row-2 > .field > label { align-self:end; }
 }
 .loan-rate-period, .choice-group[aria-labelledby="loan-type-label"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
