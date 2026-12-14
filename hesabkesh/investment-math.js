@@ -56,11 +56,11 @@ function exponentialRoots(terms) {
     while (sign(evaluate(q).sum) !== limit && step < 1e9) { step *= 2; q = from + direction * step; }
     return q;
   };
-  const points = critical.length ? critical : [0];
-  const edges = [outer(points[0], -1, sign(terms[0].c)), ...points, outer(points[points.length - 1], 1, sign(terms[terms.length - 1].c))];
+  // With a single sign change there are no critical points: walk out from zero
+  // in both directions, so a root exactly at zero still lies strictly inside.
+  const edges = [outer(critical.length ? critical[0] : 0, -1, sign(terms[0].c)), ...critical, outer(critical.length ? critical[critical.length - 1] : 0, 1, sign(terms[terms.length - 1].c))];
   for (let i = 0; i < edges.length; i++) {
-    const isCritical = critical.length && i > 0 && i < edges.length - 1;
-    if (isCritical && valueSign(edges[i]) === 0) roots.push(edges[i], edges[i]);
+    if (i > 0 && i < edges.length - 1 && valueSign(edges[i]) === 0) roots.push(edges[i], edges[i]);
     if (i && valueSign(edges[i - 1]) * valueSign(edges[i]) < 0) roots.push(bisect(edges[i - 1], edges[i]));
   }
   return roots.sort((a, b) => a - b);
@@ -91,7 +91,7 @@ export function investmentReturn({deposits, finalDate, finalValue}) {
   // Normalised so the search works the same for small and large amounts.
   const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
   const target = finalValue / total;
-  let annualRate;
+  let annualRate, rateIssue;
   if (!withdrawn && finalValue === 0) annualRate = -1;
   else if (!withdrawn) {
     let low = -1, high = 1;
@@ -109,16 +109,25 @@ export function investmentReturn({deposits, finalDate, finalValue}) {
     for (const flow of flows) byYears.set(flow.years, (byYears.get(flow.years) || 0) + flow.amount / total);
     const terms = [...byYears].map(([t, c]) => ({t, c})).filter(term => term.c !== 0).sort((a, b) => a.t - b.t);
     const roots = exponentialRoots(terms);
-    if (!roots.length) throw new Error('با این واریزها، برداشت‌ها و ارزش نهایی، بازده سالانهٔ قابل محاسبه‌ای پیدا نشد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
-    // More than one fitting rate: the total profit still holds, but no single
-    // annual return describes this investment, so none is reported.
-    annualRate = roots.length > 1 ? null : Math.expm1(roots[0]);
+    // No fitting rate, or more than one: the total profit still holds, but no
+    // single annual return describes this investment, so none is reported.
+    if (roots.length === 1) annualRate = Math.expm1(roots[0]);
+    else { annualRate = null; rateIssue = roots.length ? 'multiple' : 'none'; }
   }
   if (annualRate !== null && !Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  // Grown at the solved rate, the balance after some withdrawal may be below
+  // zero: more came out than the rate says was there. For that stretch the
+  // investor was in effect borrowing from it, so a higher rate is no longer
+  // simply better, and comparing it with a reference rate can mislead.
+  let negativeBalance = false;
+  if (annualRate !== null && withdrawn) {
+    const growth = Math.log1p(annualRate), dates = [...new Set(flows.map(flow => flow.years))];
+    negativeBalance = dates.some(years => flows.reduce((sum, flow) => flow.years >= years ? sum + flow.amount * Math.exp(growth * (flow.years - years)) : sum, 0) < -1e-9 * total);
+  }
   // Amount-weighted average time the deposited money was invested, in days.
   const weightedDays = depositYears / total * 365;
   const profit = finalValue + withdrawn - total;
-  return {annualRate, ambiguous:annualRate === null, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
+  return {annualRate, rateIssue, negativeBalance, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
 }
 
 // Worked breakdown for the result card: each deposit grown at the solved rate,

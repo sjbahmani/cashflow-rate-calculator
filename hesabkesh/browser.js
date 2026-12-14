@@ -1880,11 +1880,11 @@ function exponentialRoots(terms) {
     while (sign(evaluate(q).sum) !== limit && step < 1e9) { step *= 2; q = from + direction * step; }
     return q;
   };
-  const points = critical.length ? critical : [0];
-  const edges = [outer(points[0], -1, sign(terms[0].c)), ...points, outer(points[points.length - 1], 1, sign(terms[terms.length - 1].c))];
+  // With a single sign change there are no critical points: walk out from zero
+  // in both directions, so a root exactly at zero still lies strictly inside.
+  const edges = [outer(critical.length ? critical[0] : 0, -1, sign(terms[0].c)), ...critical, outer(critical.length ? critical[critical.length - 1] : 0, 1, sign(terms[terms.length - 1].c))];
   for (let i = 0; i < edges.length; i++) {
-    const isCritical = critical.length && i > 0 && i < edges.length - 1;
-    if (isCritical && valueSign(edges[i]) === 0) roots.push(edges[i], edges[i]);
+    if (i > 0 && i < edges.length - 1 && valueSign(edges[i]) === 0) roots.push(edges[i], edges[i]);
     if (i && valueSign(edges[i - 1]) * valueSign(edges[i]) < 0) roots.push(bisect(edges[i - 1], edges[i]));
   }
   return roots.sort((a, b) => a - b);
@@ -1915,7 +1915,7 @@ function investmentReturn({deposits, finalDate, finalValue}) {
   // Normalised so the search works the same for small and large amounts.
   const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
   const target = finalValue / total;
-  let annualRate;
+  let annualRate, rateIssue;
   if (!withdrawn && finalValue === 0) annualRate = -1;
   else if (!withdrawn) {
     let low = -1, high = 1;
@@ -1933,16 +1933,25 @@ function investmentReturn({deposits, finalDate, finalValue}) {
     for (const flow of flows) byYears.set(flow.years, (byYears.get(flow.years) || 0) + flow.amount / total);
     const terms = [...byYears].map(([t, c]) => ({t, c})).filter(term => term.c !== 0).sort((a, b) => a.t - b.t);
     const roots = exponentialRoots(terms);
-    if (!roots.length) throw new Error('با این واریزها، برداشت‌ها و ارزش نهایی، بازده سالانهٔ قابل محاسبه‌ای پیدا نشد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
-    // More than one fitting rate: the total profit still holds, but no single
-    // annual return describes this investment, so none is reported.
-    annualRate = roots.length > 1 ? null : Math.expm1(roots[0]);
+    // No fitting rate, or more than one: the total profit still holds, but no
+    // single annual return describes this investment, so none is reported.
+    if (roots.length === 1) annualRate = Math.expm1(roots[0]);
+    else { annualRate = null; rateIssue = roots.length ? 'multiple' : 'none'; }
   }
   if (annualRate !== null && !Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  // Grown at the solved rate, the balance after some withdrawal may be below
+  // zero: more came out than the rate says was there. For that stretch the
+  // investor was in effect borrowing from it, so a higher rate is no longer
+  // simply better, and comparing it with a reference rate can mislead.
+  let negativeBalance = false;
+  if (annualRate !== null && withdrawn) {
+    const growth = Math.log1p(annualRate), dates = [...new Set(flows.map(flow => flow.years))];
+    negativeBalance = dates.some(years => flows.reduce((sum, flow) => flow.years >= years ? sum + flow.amount * Math.exp(growth * (flow.years - years)) : sum, 0) < -1e-9 * total);
+  }
   // Amount-weighted average time the deposited money was invested, in days.
   const weightedDays = depositYears / total * 365;
   const profit = finalValue + withdrawn - total;
-  return {annualRate, ambiguous:annualRate === null, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
+  return {annualRate, rateIssue, negativeBalance, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
 }
 
 // Worked breakdown for the result card: each deposit grown at the solved rate,
@@ -2221,14 +2230,20 @@ $('return-form').addEventListener('submit',event => {
     setText('investment-withdrawn',money(result.withdrawn));
     setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
     const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
-    // Withdrawals can make several annual rates fit the same flows. The total
-    // profit still holds, but no rate, reference comparison or breakdown is shown.
-    for (const id of ['investment-rate-summary','investment-growth-row','investment-reference-row','investment-steps']) $(id).hidden = result.ambiguous;
-    if (result.ambiguous) {
+    // Withdrawals can leave no fitting annual rate, or several. The total profit
+    // still holds, but no rate, reference comparison or breakdown is shown.
+    const noRate = result.annualRate === null;
+    for (const id of ['investment-growth-row','investment-steps']) $(id).hidden = noRate;
+    // A balance that dips below zero flips what a higher rate means, so the
+    // reference tag and comparison are left out there too.
+    for (const id of ['investment-rate-summary','investment-reference-row']) $(id).hidden = noRate || result.negativeBalance;
+    setText('investment-total',money(result.total));
+    if (noRate) {
       setText('investment-headline-label','سود یا زیان کل دوره');
       setText('investment-annual',percent(result.totalReturn));
-      setText('investment-total',money(result.total));
-      setText('investment-summary',period+' با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد و فقط سود یا زیان کل گزارش می‌شود.');
+      setText('investment-summary',period+(result.rateIssue === 'multiple'
+        ? ' با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد و فقط سود یا زیان کل گزارش می‌شود.'
+        : ' با این واریزها، برداشت‌ها و ارزش نهایی هیچ نرخ بازده سالانه‌ای با عددها جور درنمی‌آید، پس فقط سود یا زیان کل گزارش می‌شود؛ تاریخ‌ها و مبلغ‌ها را هم بررسی کن.'));
       showResult('return');
       return;
     }
@@ -2240,12 +2255,12 @@ $('return-form').addEventListener('submit',event => {
     setText('investment-annual', percent(short ? result.totalReturn : result.annualRate));
     setText('investment-growth-label', short ? 'بازده سالانه (اگر همین سرعت یک سال کامل ادامه پیدا کند)' : 'درصد سود یا زیان کل دوره');
     setText('investment-growth', percent(short ? result.annualRate : result.totalReturn));
-    setText('investment-total',money(result.total));
     renderReturnReference('investment', result.annualRate);
     if (short) $('investment-badge').textContent = 'بازده سالانه '+$('investment-badge').textContent;
     const reason = result.days < 365 ? 'چون دوره کمتر از یک سال است' : 'چون پول تو به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده';
     const annualized = short ? ' '+reason+'، سود واقعی همین دوره نشان داده شده؛ بازده سالانه فقط برای مقایسه با نرخ‌های سالانه است.' : '';
-    setText('investment-summary',period+annualized);
+    const borrowed = result.negativeBalance ? ' با این نرخ، بعد از بعضی برداشت‌ها بیشتر از موجودی برداشته شده؛ یعنی در آن مدت عملاً از این سرمایه‌گذاری قرض گرفته‌ای. برای همین نرخ بالاتر لزوماً بهتر نیست و این بازده با نرخ مرجع مقایسه نمی‌شود.' : '';
+    setText('investment-summary',period+annualized+borrowed);
     const steps = investmentSteps({deposits,finalDate,finalValue,annualRate:result.annualRate,referenceRate:calc.COMPARISON_BENCHMARK.effectiveAnnual/100});
     setText('investment-reference', money(steps.referenceValue));
     renderInvestmentSteps(steps, result, finalValue);

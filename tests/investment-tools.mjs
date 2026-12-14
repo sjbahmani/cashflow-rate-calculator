@@ -76,13 +76,21 @@ for(const [deposits,final] of [[[],100],[[{date:end+day,amount:100}],120],[[{dat
  assert.throws(()=>returns([{date:end-2*year,amount:50,withdrawal:true},{date:end-year,amount:100}],60),/قبل از اولین واریز/);
  // 100x³ − 230x² + 132x = 0 holds for both x = 1.1 and x = 1.2 (10% and 20%).
  const twoRates=returns([{date:end-3*year,amount:100},{date:end-2*year,amount:230,withdrawal:true},{date:end-year,amount:132}],0);
- assert.equal(twoRates.annualRate,null); assert.equal(twoRates.ambiguous,true); assert.equal(twoRates.profit,-2);
+ assert.equal(twoRates.annualRate,null); assert.equal(twoRates.rateIssue,'multiple'); assert.equal(twoRates.profit,-2);
  // 10%, 10.1% and 60% all fit; the two close rates once hid inside one cell of a
  // grid scan, so only 60% was reported. Profit stays; no annual rate is given.
  const close=returns([{date:end-3*year,amount:100000000},{date:end-2*year,amount:380100000,withdrawal:true},{date:end-year,amount:473270000}],193776000);
  assert.equal(close.annualRate,null); assert.equal(close.profit,606000);
  // Several sign changes but only one fitting rate still reports that rate.
- assert.equal(res.ambiguous,false);
+ assert.equal(res.rateIssue,undefined); assert.equal(res.negativeBalance,false);
+ // A rate of exactly 0% is the only root: 100x² − 50x − 50 = 0 at x = 1.
+ near(returns([{date:end-2*year,amount:100},{date:end-year,amount:50,withdrawal:true}],50).annualRate,0);
+ // No rate fits: 100x² − 50x + 50√x stays above zero. Profit is still given.
+ const none=returns([{date:end-2*year,amount:100},{date:end-year,amount:50,withdrawal:true},{date:end-year/2,amount:50}],0);
+ assert.equal(none.annualRate,null); assert.equal(none.rateIssue,'none'); assert.equal(none.profit,-100);
+ // One rate (about −93%), but at it the 50 withdrawn exceeds the ~6.6 left.
+ const borrowed=returns([{date:end-2*year,amount:100},{date:end-year,amount:50,withdrawal:true},{date:end-year/2,amount:50}],10);
+ assert.ok(borrowed.annualRate>-.95&&borrowed.annualRate<-.9); assert.equal(borrowed.negativeBalance,true);
  const steps=investmentSteps({deposits:flows,finalDate:end,finalValue:1100,annualRate:res.annualRate});
  near(steps.rows.reduce((sum,row)=>sum+row.value,0),1100);
  assert.ok(steps.trials.every(t=>t.solution||['below','above'].includes(t.direction)));

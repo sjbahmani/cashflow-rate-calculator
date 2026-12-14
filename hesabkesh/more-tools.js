@@ -1,4 +1,4 @@
-import {compound, investmentReturn, investmentSteps} from './investment-math.js?v=1b25b2db48';
+import {compound, investmentReturn, investmentSteps} from './investment-math.js?v=01178139f4';
 import {solarDate, parseSolarDate, englishDigits} from './tools-dates.js?v=e771544ba7';
 import calc from './calc.js?v=4f9c267fd2';
 import {persianDigits, formatNumberInput} from './number-display.js?v=7a03725f37';
@@ -231,14 +231,20 @@ $('return-form').addEventListener('submit',event => {
     setText('investment-withdrawn',money(result.withdrawn));
     setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
     const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
-    // Withdrawals can make several annual rates fit the same flows. The total
-    // profit still holds, but no rate, reference comparison or breakdown is shown.
-    for (const id of ['investment-rate-summary','investment-growth-row','investment-reference-row','investment-steps']) $(id).hidden = result.ambiguous;
-    if (result.ambiguous) {
+    // Withdrawals can leave no fitting annual rate, or several. The total profit
+    // still holds, but no rate, reference comparison or breakdown is shown.
+    const noRate = result.annualRate === null;
+    for (const id of ['investment-growth-row','investment-steps']) $(id).hidden = noRate;
+    // A balance that dips below zero flips what a higher rate means, so the
+    // reference tag and comparison are left out there too.
+    for (const id of ['investment-rate-summary','investment-reference-row']) $(id).hidden = noRate || result.negativeBalance;
+    setText('investment-total',money(result.total));
+    if (noRate) {
       setText('investment-headline-label','سود یا زیان کل دوره');
       setText('investment-annual',percent(result.totalReturn));
-      setText('investment-total',money(result.total));
-      setText('investment-summary',period+' با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد و فقط سود یا زیان کل گزارش می‌شود.');
+      setText('investment-summary',period+(result.rateIssue === 'multiple'
+        ? ' با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد و فقط سود یا زیان کل گزارش می‌شود.'
+        : ' با این واریزها، برداشت‌ها و ارزش نهایی هیچ نرخ بازده سالانه‌ای با عددها جور درنمی‌آید، پس فقط سود یا زیان کل گزارش می‌شود؛ تاریخ‌ها و مبلغ‌ها را هم بررسی کن.'));
       showResult('return');
       return;
     }
@@ -250,12 +256,12 @@ $('return-form').addEventListener('submit',event => {
     setText('investment-annual', percent(short ? result.totalReturn : result.annualRate));
     setText('investment-growth-label', short ? 'بازده سالانه (اگر همین سرعت یک سال کامل ادامه پیدا کند)' : 'درصد سود یا زیان کل دوره');
     setText('investment-growth', percent(short ? result.annualRate : result.totalReturn));
-    setText('investment-total',money(result.total));
     renderReturnReference('investment', result.annualRate);
     if (short) $('investment-badge').textContent = 'بازده سالانه '+$('investment-badge').textContent;
     const reason = result.days < 365 ? 'چون دوره کمتر از یک سال است' : 'چون پول تو به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده';
     const annualized = short ? ' '+reason+'، سود واقعی همین دوره نشان داده شده؛ بازده سالانه فقط برای مقایسه با نرخ‌های سالانه است.' : '';
-    setText('investment-summary',period+annualized);
+    const borrowed = result.negativeBalance ? ' با این نرخ، بعد از بعضی برداشت‌ها بیشتر از موجودی برداشته شده؛ یعنی در آن مدت عملاً از این سرمایه‌گذاری قرض گرفته‌ای. برای همین نرخ بالاتر لزوماً بهتر نیست و این بازده با نرخ مرجع مقایسه نمی‌شود.' : '';
+    setText('investment-summary',period+annualized+borrowed);
     const steps = investmentSteps({deposits,finalDate,finalValue,annualRate:result.annualRate,referenceRate:calc.COMPARISON_BENCHMARK.effectiveAnnual/100});
     setText('investment-reference', money(steps.referenceValue));
     renderInvestmentSteps(steps, result, finalValue);
