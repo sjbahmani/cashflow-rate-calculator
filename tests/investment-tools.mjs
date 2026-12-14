@@ -75,7 +75,14 @@ for(const [deposits,final] of [[[],100],[[{date:end+day,amount:100}],120],[[{dat
  // Withdrawal before any deposit is refused; two fitting rates are refused.
  assert.throws(()=>returns([{date:end-2*year,amount:50,withdrawal:true},{date:end-year,amount:100}],60),/قبل از اولین واریز/);
  // 100x³ − 230x² + 132x = 0 holds for both x = 1.1 and x = 1.2 (10% and 20%).
- assert.throws(()=>returns([{date:end-3*year,amount:100},{date:end-2*year,amount:230,withdrawal:true},{date:end-year,amount:132}],0),/بیش از یک نرخ/);
+ const twoRates=returns([{date:end-3*year,amount:100},{date:end-2*year,amount:230,withdrawal:true},{date:end-year,amount:132}],0);
+ assert.equal(twoRates.annualRate,null); assert.equal(twoRates.ambiguous,true); assert.equal(twoRates.profit,-2);
+ // 10%, 10.1% and 60% all fit; the two close rates once hid inside one cell of a
+ // grid scan, so only 60% was reported. Profit stays; no annual rate is given.
+ const close=returns([{date:end-3*year,amount:100000000},{date:end-2*year,amount:380100000,withdrawal:true},{date:end-year,amount:473270000}],193776000);
+ assert.equal(close.annualRate,null); assert.equal(close.profit,606000);
+ // Several sign changes but only one fitting rate still reports that rate.
+ assert.equal(res.ambiguous,false);
  const steps=investmentSteps({deposits:flows,finalDate:end,finalValue:1100,annualRate:res.annualRate});
  near(steps.rows.reduce((sum,row)=>sum+row.value,0),1100);
  assert.ok(steps.trials.every(t=>t.solution||['below','above'].includes(t.direction)));

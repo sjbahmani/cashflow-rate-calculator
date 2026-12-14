@@ -1837,12 +1837,59 @@ function compound({principal, monthlyRate, months}) {
   return {finalValue, profit: finalValue - principal, simpleValue, compoundExtra: finalValue - simpleValue, annualRate};
 }
 
-// Deposits (and optional withdrawals, flagged withdrawal:true) grow to the
-// terminal valuation: sum of signed flows × (1+r)^years = final value.
-// With deposits only the equation is monotonic, so bisection has a unique root.
-// Withdrawals can make it non-monotonic, so every root in a wide scan is found
-// and an ambiguous result is refused rather than one root picked silently.
-// Solve in log(1+r), allowing negative annual returns without crossing r=-1.
+// Every real root of f(q) = Σ cᵢ·e^(q·tᵢ), found rigorously rather than by a
+// grid scan, which can miss two roots that lie close together. By Descartes'
+// rule for exponential sums, f has at most as many roots as its coefficients
+// (ordered by t) have sign changes. For more than one change, g = e^(−q·s)·f,
+// with s between the exponents of one sign change, has the same roots, and g′
+// has one sign change fewer; the roots of g′ split the line into stretches
+// where g is monotonic, each holding at most one root. A critical point where
+// g is zero within rounding is a touching (double) root and is listed twice.
+function exponentialRoots(terms) {
+  const sign = value => value > 0 ? 1 : value < 0 ? -1 : 0;
+  const first = terms[0].t, last = terms[terms.length - 1].t;
+  // Scaled so the largest exponent is zero: same sign as f, never overflows.
+  const evaluate = q => {
+    const shift = q > 0 ? last : first;
+    let sum = 0, size = 0;
+    for (const term of terms) { const part = term.c * Math.exp(q * (term.t - shift)); sum += part; size += Math.abs(part); }
+    return {sum, size};
+  };
+  const valueSign = q => { const {sum, size} = evaluate(q); return Math.abs(sum) <= 1e-12 * size ? 0 : sign(sum); };
+  let changes = 0, split;
+  for (let i = 1; i < terms.length; i++) if (sign(terms[i].c) !== sign(terms[i - 1].c)) { changes++; split = (terms[i].t + terms[i - 1].t) / 2; }
+  if (!changes) return [];
+  let critical = [];
+  if (changes > 1) {
+    critical = exponentialRoots(terms.map(term => ({c:term.c * (term.t - split), t:term.t})));
+    critical = critical.filter((q, i) => i === 0 || q !== critical[i - 1]);
+  }
+  const roots = [];
+  const bisect = (low, high) => {
+    const rising = sign(evaluate(low).sum) < 0;
+    for (let j = 0; j < 200; j++) {
+      const middle = (low + high) / 2;
+      if (middle === low || middle === high) break;
+      if ((evaluate(middle).sum < 0) === rising) low = middle; else high = middle;
+    }
+    return (low + high) / 2;
+  };
+  // Walk outward from a point until the sign matches the limit at ±∞.
+  const outer = (from, direction, limit) => {
+    let step = 1, q = from + direction;
+    while (sign(evaluate(q).sum) !== limit && step < 1e9) { step *= 2; q = from + direction * step; }
+    return q;
+  };
+  const points = critical.length ? critical : [0];
+  const edges = [outer(points[0], -1, sign(terms[0].c)), ...points, outer(points[points.length - 1], 1, sign(terms[terms.length - 1].c))];
+  for (let i = 0; i < edges.length; i++) {
+    const isCritical = critical.length && i > 0 && i < edges.length - 1;
+    if (isCritical && valueSign(edges[i]) === 0) roots.push(edges[i], edges[i]);
+    if (i && valueSign(edges[i - 1]) * valueSign(edges[i]) < 0) roots.push(bisect(edges[i - 1], edges[i]));
+  }
+  return roots.sort((a, b) => a - b);
+}
+
 function investmentReturn({deposits, finalDate, finalValue}) {
   if (!Array.isArray(deposits) || !deposits.length) throw new Error('حداقل یک واریز اضافه کن.');
   if (!Number.isFinite(finalDate)) throw new Error('تاریخ ارزش‌گذاری معتبر نیست.');
@@ -1881,36 +1928,21 @@ function investmentReturn({deposits, finalDate, finalValue}) {
     }
     annualRate = Math.expm1((low + high) / 2);
   } else {
-    // Scan log(1+r) from about -1100 to +1100, densest near zero, and bisect
-    // every sign change of balance − target.
-    const gap = q => balance(q) - target;
-    const roots = [];
-    let previousQ, previousGap;
-    for (let i = 0; i <= 4000; i++) {
-      const u = -7 + 14 * i / 4000;
-      const q = Math.sign(u) * Math.expm1(Math.abs(u));
-      const value = gap(q);
-      if (Number.isNaN(value)) continue;
-      if (previousGap !== undefined && ((previousGap < 0 && value >= 0) || (previousGap > 0 && value <= 0))) {
-        let low = previousQ, high = q;
-        const rising = previousGap < 0;
-        for (let j = 0; j < 200; j++) {
-          const middle = (low + high) / 2;
-          if ((gap(middle) < 0) === rising) low = middle; else high = middle;
-        }
-        roots.push((low + high) / 2);
-      }
-      previousQ = q; previousGap = value;
-    }
+    // Flows on the same day share one term; the final value enters at t = 0.
+    const byYears = new Map([[0, -target]]);
+    for (const flow of flows) byYears.set(flow.years, (byYears.get(flow.years) || 0) + flow.amount / total);
+    const terms = [...byYears].map(([t, c]) => ({t, c})).filter(term => term.c !== 0).sort((a, b) => a.t - b.t);
+    const roots = exponentialRoots(terms);
     if (!roots.length) throw new Error('با این واریزها، برداشت‌ها و ارزش نهایی، بازده سالانهٔ قابل محاسبه‌ای پیدا نشد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
-    if (roots.length > 1) throw new Error('با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد. سود یا زیان کل این دوره '+Math.round(finalValue + withdrawn - total).toLocaleString('fa-IR')+' تومان است.');
-    annualRate = Math.expm1(roots[0]);
+    // More than one fitting rate: the total profit still holds, but no single
+    // annual return describes this investment, so none is reported.
+    annualRate = roots.length > 1 ? null : Math.expm1(roots[0]);
   }
-  if (!Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  if (annualRate !== null && !Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
   // Amount-weighted average time the deposited money was invested, in days.
   const weightedDays = depositYears / total * 365;
   const profit = finalValue + withdrawn - total;
-  return {annualRate, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
+  return {annualRate, ambiguous:annualRate === null, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
 }
 
 // Worked breakdown for the result card: each deposit grown at the solved rate,
@@ -2183,6 +2215,23 @@ $('return-form').addEventListener('submit',event => {
       return withdrawal ? {date,amount,withdrawal} : {date,amount};
     });
     const result = investmentReturn({deposits,finalDate,finalValue});
+    // Money already taken out counts toward the outcome, alongside what is left.
+    renderInvestmentChart('investment',result.total,finalValue + result.withdrawn);
+    $('investment-withdrawn-row').hidden = !result.withdrawn;
+    setText('investment-withdrawn',money(result.withdrawn));
+    setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
+    const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
+    // Withdrawals can make several annual rates fit the same flows. The total
+    // profit still holds, but no rate, reference comparison or breakdown is shown.
+    for (const id of ['investment-rate-summary','investment-growth-row','investment-reference-row','investment-steps']) $(id).hidden = result.ambiguous;
+    if (result.ambiguous) {
+      setText('investment-headline-label','سود یا زیان کل دوره');
+      setText('investment-annual',percent(result.totalReturn));
+      setText('investment-total',money(result.total));
+      setText('investment-summary',period+' با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد و فقط سود یا زیان کل گزارش می‌شود.');
+      showResult('return');
+      return;
+    }
     // When the money was invested for less than a year on average, annualizing
     // extrapolates a short result (GIPS forbids it for sub-year periods), so the
     // period return leads and the annualized rate is shown as a what-if.
@@ -2194,12 +2243,6 @@ $('return-form').addEventListener('submit',event => {
     setText('investment-total',money(result.total));
     renderReturnReference('investment', result.annualRate);
     if (short) $('investment-badge').textContent = 'بازده سالانه '+$('investment-badge').textContent;
-    // Money already taken out counts toward the outcome, alongside what is left.
-    renderInvestmentChart('investment',result.total,finalValue + result.withdrawn);
-    $('investment-withdrawn-row').hidden = !result.withdrawn;
-    setText('investment-withdrawn',money(result.withdrawn));
-    setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
-    const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
     const reason = result.days < 365 ? 'چون دوره کمتر از یک سال است' : 'چون پول تو به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده';
     const annualized = short ? ' '+reason+'، سود واقعی همین دوره نشان داده شده؛ بازده سالانه فقط برای مقایسه با نرخ‌های سالانه است.' : '';
     setText('investment-summary',period+annualized);
