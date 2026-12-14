@@ -166,6 +166,9 @@ label span.hint { font-size:12px; }
   .calculator-workspace {
     display:grid;
     grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);
+    /* Only the form row absorbs a taller receipt column, so the toolbar rows
+       above it keep their height and spacing whatever the receipt holds. */
+    grid-template-rows:min-content 1fr;
     gap:20px 28px;
     align-items:start;
   }
@@ -314,7 +317,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 
 /* Investment receipts begin beside the main toolbar, like loan receipts. */
 @media(min-width:681px) {
-  .calculator-workspace:has(#panel-tools.active) { grid-template-rows:min-content min-content auto; }
+  .calculator-workspace:has(#panel-tools.active) { grid-template-rows:min-content min-content 1fr; }
   .calculator-workspace #panel-tools.active,
   #panel-tools > [role="tabpanel"]:not([hidden]),
   #panel-tools .tool-layout { display:contents; }
