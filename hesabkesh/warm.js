@@ -15,7 +15,9 @@ function updateReceipt(prefix) {
 }
 async function shareReceipt(button, prefix) {
   if (!receiptStates[prefix]) return;
-  const params = new URLSearchParams(receiptStates[prefix]);
+  await shareParams(button, new URLSearchParams(receiptStates[prefix]));
+}
+async function shareParams(button, params) {
   params.set('shared', '1');
   const url = new URL(location.pathname, location.origin);
   url.search = params.toString();

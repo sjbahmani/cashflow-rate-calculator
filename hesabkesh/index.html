@@ -132,7 +132,7 @@
   })();
 </script>
 <link rel="stylesheet" href="./base.css?v=47b2c80b6a">
-<link rel="stylesheet" href="./warm.css?v=6bf72e9c6f">
+<link rel="stylesheet" href="./warm.css?v=51072b41e4">
 </head>
 <body>
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -505,6 +505,7 @@
               <div class="receipt-bar"><span class="receipt-principal"></span><span class="receipt-extra"></span></div>
               <div class="receipt-legend"><span class="chart-base-label">اصل سرمایه</span><span class="chart-profit-label">سود</span></div>
             </div>
+            <button class="receipt-share" type="button" data-share-tool aria-live="polite">↗ اشتراک نتیجه</button>
           </div>
           <div class="explainer">
             <strong>نتیجهٔ سود مرکب را چطور بخوانم؟</strong>
@@ -518,16 +519,16 @@
       <div class="tool-layout">
         <form id="return-form" class="card form-card" novalidate>
           <div class="form-heading"><h2>بازده سالانهٔ سرمایه‌گذاری</h2><span>همهٔ مبلغ‌ها به تومان</span></div>
-          <p class="tool-intro"><strong>سرمایه‌گذاری‌ات تا یک تاریخ مشخص چقدر بازده داشته؟</strong> مبلغ و تاریخ هر بار ورود پول را ثبت کن و ارزش کل همان سرمایه‌گذاری را در تاریخ دلخواه بنویس. ابزار سود یا زیان کل و نرخ بازده معادل یک سال را حساب می‌کند.</p>
+          <p class="tool-intro"><strong>سرمایه‌گذاری‌ات تا یک تاریخ مشخص چقدر بازده داشته؟</strong> مبلغ و تاریخ هر بار ورود پول، و اگر پولی برداشته‌ای هر برداشت را ثبت کن و ارزش کل همان سرمایه‌گذاری را در تاریخ دلخواه بنویس. ابزار سود یا زیان کل و نرخ بازده معادل یک سال را حساب می‌کند.</p>
           <button class="tool-example" type="button" id="return-example">مثال سه واریز تا پایان سال ۱۴۰۴</button>
           <p class="choice-help" id="investment-dates-help">تاریخ‌ها را شمسی وارد کن، مثل ۱۴۰۴/۰۸/۰۳.</p>
           <div id="investment-deposits"></div>
-          <button class="tool-add" type="button" id="investment-add">+ افزودن واریز</button>
+          <div class="tool-add-row"><button class="tool-add" type="button" id="investment-add">+ افزودن واریز</button><button class="tool-add" type="button" id="investment-add-withdrawal">− افزودن برداشت</button></div>
           <div class="row-2 tool-fields">
             <div class="field"><label for="investment-final-date">تاریخ ارزش‌گذاری <span class="hint">(شمسی)</span></label><input id="investment-final-date" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۳" aria-describedby="investment-dates-help investment-valuation-help" autocomplete="off" required></div>
             <div class="field"><label for="investment-final-value">ارزش کل دارایی در این تاریخ <span class="hint">(تومان)</span></label><input id="investment-final-value" type="text" inputmode="numeric" data-fmt="money" placeholder="مثلاً ۲۵۰٬۰۰۰٬۰۰۰" aria-describedby="investment-valuation-help" autocomplete="off" required></div>
           </div>
-          <p class="choice-help" id="investment-valuation-help">تاریخ ارزش‌گذاری روزی است که ارزش کل دارایی را اندازه گرفته‌ای. این ابزار برای دوره‌ای با یک یا چند واریز و بدون برداشت یا دریافت سود نقدی در طول دوره است.</p>
+          <p class="choice-help" id="investment-valuation-help">تاریخ ارزش‌گذاری روزی است که ارزش کل دارایی را اندازه گرفته‌ای. اگر در طول دوره بخشی را فروخته‌ای، پولی برداشته‌ای یا سود نقدی گرفته‌ای، آن را با تاریخ و مبلغ دریافتی به‌عنوان برداشت وارد کن؛ ارزش نهایی فقط ارزش چیزی است که هنوز داری.</p>
           <div id="return-error" class="form-error" role="alert"></div>
           <button class="btn" type="submit">محاسبهٔ بازده سالانه</button>
           <button class="reset-btn" type="reset">پاک کردن فرم و شروع از اول</button>
@@ -536,23 +537,54 @@
           <div class="result-placeholder" id="return-placeholder"><strong>بازده سرمایه‌گذاری تا تاریخ دلخواه</strong><p>بازده سالانه و سود یا زیان کل را با توجه به مبلغ و زمان هر واریز ببین.</p></div>
           <div id="return-result" class="result-card show tools-receipt" hidden tabindex="-1" aria-live="polite" aria-atomic="true">
             <h2 class="receipt-title">بازده سرمایه‌گذاری</h2>
-            <div class="result-row receipt-rate tool-headline"><span class="label">بازده مؤثر سالانه</span><strong class="value apr" id="investment-annual">—</strong></div>
+            <div class="result-row receipt-rate tool-headline"><span class="label" id="investment-headline-label">بازده مؤثر سالانه</span><strong class="value apr" id="investment-annual">—</strong></div>
             <p class="choice-help investment-period" id="investment-summary"></p>
             <div class="result-summary"><span class="verdict-title" id="investment-badge">—</span><p class="choice-help"><a href="/articles/rate-guide" onclick="openArticlePermalink(event, this)">نرخ مرجع حساب کش</a> <span data-reference-effective>—</span></p></div>
             <div class="result-row"><span class="label">مجموع واریزها</span><span class="value" id="investment-total">—</span></div>
+            <div class="result-row" id="investment-withdrawn-row" hidden><span class="label">مجموع برداشت‌ها</span><span class="value" id="investment-withdrawn">—</span></div>
             <div class="result-row"><span class="label">ارزش نهایی دارایی</span><span class="value" id="investment-final">—</span></div>
             <div class="result-row"><span class="label">سود یا زیان کل</span><span class="value big" id="investment-profit">—</span></div>
-            <div class="result-row"><span class="label">درصد سود یا زیان کل دوره</span><span class="value" id="investment-growth">—</span></div>
+            <div class="result-row"><span class="label" id="investment-growth-label">درصد سود یا زیان کل دوره</span><span class="value" id="investment-growth">—</span></div>
+            <div class="result-row"><span class="label">اگر همین پول با نرخ مرجع (<span data-reference-effective>—</span> سالانه) رشد می‌کرد، ارزش امروز</span><span class="value" id="investment-reference">—</span></div>
             <div class="receipt-chart" id="investment-chart" role="img">
               <div class="receipt-bar"><span class="receipt-principal"></span><span class="receipt-extra"></span></div>
               <div class="receipt-legend"><span class="chart-base-label">اصل سرمایه</span><span class="chart-profit-label">سود</span></div>
             </div>
+            <details class="receipt-details investment-steps" id="investment-steps">
+              <summary>بازده سالانه چطور محاسبه شد؟ (قدم‌به‌قدم)</summary>
+              <p><strong>۱. رشد هر واریز.</strong> با نرخ سالانهٔ r، واریزی که d روز در سرمایه‌گذاری مانده به این مبلغ می‌رسد:</p>
+              <p class="steps-formula" dir="ltr">مبلغ × (۱ + r)<sup>d ÷ ۳۶۵</sup></p>
+              <p id="investment-steps-withdrawal-note" hidden>برداشت‌ها با علامت منفی حساب می‌شوند: پولی که بیرون آمده از همان روز دیگر رشد نمی‌کند.</p>
+              <p><strong>۲. جمع همهٔ واریزها با نرخ <span id="investment-steps-rate">—</span>.</strong> ضریب رشد هر واریز برابر <span dir="ltr" id="investment-steps-base">—</span> به توان d ÷ ۳۶۵ است:</p>
+              <div class="steps-scroll"><table class="steps-table">
+                <thead><tr><th scope="col">تاریخ واریز</th><th scope="col">مبلغ</th><th scope="col">روز</th><th scope="col">ضریب رشد</th><th scope="col">ارزش در تاریخ ارزش‌گذاری</th></tr></thead>
+                <tbody id="investment-steps-rows"></tbody>
+                <tfoot><tr><th scope="row" colspan="4">جمع</th><td id="investment-steps-sum">—</td></tr></tfoot>
+              </table></div>
+              <p>این جمع با ارزش نهایی دارایی برابر است؛ پس همین نرخ جواب است.</p>
+              <p><strong>۳. پیدا کردن نرخ.</strong> این معادله فرمول مستقیم ندارد؛ ماشین‌حساب نرخ‌های مختلف را امتحان می‌کند تا جمع با ارزش واقعی (<span id="investment-steps-target">—</span>) برابر شود:</p>
+              <div class="steps-scroll"><table class="steps-table">
+                <thead><tr><th scope="col">نرخ آزمایشی</th><th scope="col">ارزش کل</th><th scope="col">نتیجه</th></tr></thead>
+                <tbody id="investment-steps-trials"></tbody>
+              </table></div>
+              <p id="investment-steps-average"></p>
+            </details>
+            <button class="receipt-share" type="button" data-share-tool aria-live="polite">↗ اشتراک نتیجه</button>
           </div>
           <div class="explainer">
             <strong>چرا بازده سالانه با درصد سود کل فرق دارد؟</strong>
-            <p>سود یا زیان کل از کم‌کردن مجموع واریزها از ارزش نهایی به دست می‌آید. درصد سود یا زیان کل دوره، همین اختلاف را نسبت به مجموع واریزها نشان می‌دهد. بازده سالانه مبلغ و تاریخ هر واریز را هم در نظر می‌گیرد، چون پولی که دیرتر وارد شده زمان کمتری برای رشد داشته است.</p>
+            <p>سود یا زیان کل یعنی ارزش نهایی به‌علاوهٔ مجموع برداشت‌ها، منهای مجموع واریزها. درصد سود یا زیان کل دوره، همین اختلاف را نسبت به مجموع واریزها نشان می‌دهد. بازده سالانه مبلغ و تاریخ هر واریز را هم در نظر می‌گیرد، چون پولی که دیرتر وارد شده زمان کمتری برای رشد داشته است.</p>
             <p><strong>مثال پایان سال ۱۴۰۴</strong> فرض کن ۱۵ اردیبهشت ۲۰ میلیون تومان، ۱۵ شهریور ۱۵ میلیون و ۱۵ آبان ۱۰ میلیون واریز کردی. در ۲۹ اسفند، ارزش کل سرمایه‌گذاری‌ات ۵۴ میلیون تومان است.</p>
-            <p>جمع واریزها ۴۵ میلیون تومان است. تا پایان سال <strong>۹ میلیون تومان سود</strong> کرده‌ای که معادل <strong>۲۰٪ سود کل دوره</strong> است. <strong>بازده سالانه حدود ۳۲٫۱٪</strong> است، چون هر واریز مدت متفاوتی در سرمایه‌گذاری مانده و ابزار بازده را در مقیاس یک سال بیان می‌کند.</p>
+            <p>جمع واریزها ۴۵ میلیون تومان است. تا پایان سال <strong>۹ میلیون تومان سود</strong> کرده‌ای که معادل <strong>۲۰٪ سود کل دوره</strong> است. چون دوره کمتر از یک سال است، همین ۲۰٪ عدد اصلی نتیجه است. <strong>بازده سالانه حدود ۳۲٫۱٪</strong> است: اگر پول با همین سرعت یک سال کامل رشد می‌کرد، به این نرخ می‌رسید. این عدد فقط برای مقایسه با نرخ‌های سالانه است، نه سود واقعی تو.</p>
+            <strong class="explainer-heading">برای خرید طلا، سکه یا هر دارایی دیگر</strong>
+            <p>اگر در تاریخ‌های مختلف طلا خریده‌ای و حالا می‌خواهی بدانی چقدر سود کرده‌ای، این ابزار برای همین است. هر خرید را یک واریز وارد کن، روزی که ارزش طلاها را می‌سنجی را تاریخ ارزش‌گذاری بگذار و ارزش همهٔ طلاها در آن روز را ارزش نهایی.</p>
+            <ul>
+              <li><strong>مبلغ هر خرید:</strong> کل پولی که پرداختی، همراه با اجرت و کارمزد؛ نه فقط قیمت خود طلا.</li>
+              <li><strong>ارزش نهایی:</strong> با قیمت فروش همان روز حساب کن، یعنی پولی که اگر می‌فروختی به دستت می‌رسید.</li>
+              <li><strong>فروش در طول دوره:</strong> اگر بخشی را فروخته‌ای یا پولی برداشته‌ای، آن را با تاریخ و پولی که گرفتی به‌عنوان برداشت وارد کن.</li>
+            </ul>
+            <p><strong>سود کل</strong> جواب «چقدر سود کردم؟» است. <strong>بازده سالانه</strong> نشان می‌دهد پولت با چه سرعتی رشد کرده و فقط برای مقایسه با سپرده یا سرمایه‌گذاری‌های سالانه است. اگر کمتر از یک سال گذشته باشد، سود کل عدد اصلی نتیجه است.</p>
+            <p><a href="/articles/investment-return" onclick="openArticlePermalink(event, this)">راهنمای کامل محاسبهٔ سود سرمایه‌گذاری با چند خرید</a></p>
             <p>روش XIRR از سال ۳۶۵روزه استفاده می‌کند. برای دوره‌های کوتاه، حتی تغییر کوچک ارزش دارایی می‌تواند به نرخ سالانهٔ بزرگی تبدیل شود. <a href="https://support.microsoft.com/en-us/excel/functions/xirr-function?nochrome=true" target="_blank" rel="noopener noreferrer">دربارهٔ روش محاسبه</a></p>
           </div>
         </div>
@@ -566,6 +598,138 @@
   <section id="panel-articles" class="panel" aria-labelledby="articles-title">
     <span class="eyebrow">برای تصمیم‌های روشن‌تر</span><h2 id="articles-title">خواندنی‌های حساب کش</h2>
     <p class="articles-intro">خواندنی‌های کوتاه درباره هزینه واقعی قسط و وام.</p>
+
+    <article class="card article-card" id="article-investment-return" aria-labelledby="article-investment-return-title" data-description="سود سرمایه‌گذاری با چند خرید در تاریخ‌های مختلف را چطور حساب کنیم؟ تفاوت سود کل، بازده سالانه (XIRR) و رشد خود دارایی، با مثال قدم‌به‌قدم و هشدار دربارهٔ دوره‌های کوتاه." data-author="حساب کش" data-modified="2026-12-14">
+      <h2 id="article-investment-return-title" tabindex="-1"><a href="/articles/investment-return" onclick="openArticlePermalink(event, this)">سود سرمایه‌گذاری با چند خرید را چطور حساب کنیم؟ سود کل، بازده سالانه و رشد خود دارایی</a></h2>
+      <p class="article-byline">نوشته و مثال‌های آموزشی: حساب کش؛ منابع در پایان مقاله آمده‌اند. <a href="/about#about-team">دربارهٔ تهیه‌کننده</a></p>
+      <p class="article-date">آخرین ویرایش متن: <time datetime="2026-12-14">۲۰۲۶/۱۲/۱۴</time></p>
+      <p>
+        اگر در چند نوبت و با قیمت‌های مختلف طلا، سهام، واحد صندوق، ارز دیجیتال یا هر دارایی دیگری خریده‌ای، سؤال «چقدر سود کردم؟» می‌تواند سه جواب متفاوت داشته باشد.
+        سود کل، بازده سالانه و رشد قیمت خود دارایی هر سه درست‌اند، ولی هر کدام جواب سؤال دیگری است.
+        این راهنما با یک مثال نشان می‌دهد هر عدد چطور حساب می‌شود و کدام را برای چه کاری بخوانی.
+      </p>
+      <details class="article-details">
+        <summary><span class="article-read-more">خواندن مقاله کامل و مثال قدم‌به‌قدم</span><span class="article-read-less">بستن متن کامل</span></summary>
+        <div class="article-full">
+          <h3>مثال: سه خرید از یک دارایی</h3>
+          <p>دارایی‌ای را در نظر بگیر که قیمت هر واحدش تغییر می‌کند؛ مثلاً هر گرم طلا، هر سهم یا هر واحد صندوق. در سه نوبت خرید کرده‌ای:</p>
+          <table class="guide-table">
+            <thead><tr><th scope="col">تاریخ خرید</th><th scope="col">مبلغ</th><th scope="col">قیمت هر واحد</th><th scope="col">تعداد واحد</th></tr></thead>
+            <tbody>
+              <tr><td>۱۴۰۵/۰۱/۱۵</td><td>۱۰ میلیون تومان</td><td>۱۰۰ هزار تومان</td><td>۱۰۰</td></tr>
+              <tr><td>۱۴۰۵/۰۴/۱۵</td><td>۱۰ میلیون تومان</td><td>۱۲۵ هزار تومان</td><td>۸۰</td></tr>
+              <tr><td>۱۴۰۵/۰۷/۱۵</td><td>۳۰ میلیون تومان</td><td>۱۲۰ هزار تومان</td><td>۲۵۰</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">جمع</th><td>۵۰ میلیون تومان</td><td>—</td><td>۴۳۰</td></tr></tfoot>
+          </table>
+          <p>در ۱۴۰۵/۰۹/۱۵ قیمت هر واحد ۱۵۰ هزار تومان است؛ پس ارزش همهٔ واحدها، ۴۳۰ واحد ضرب در ۱۵۰ هزار تومان، <strong>۶۴٫۵ میلیون تومان</strong> است.</p>
+
+          <h3>جواب اول: سود کل</h3>
+          <p>
+            سود کل یعنی ارزش امروز منهای مجموع خریدها: <bdi dir="ltr">۶۴٫۵ − ۵۰ = ۱۴٫۵</bdi>، یعنی <strong>۱۴٫۵ میلیون تومان</strong>.
+            درصد سود کل هم همین سود تقسیم بر مجموع خریدهاست: <bdi dir="ltr">۱۴٫۵ ÷ ۵۰ = ۰٫۲۹</bdi>، یعنی <strong>۲۹٪</strong>.
+            این مستقیم‌ترین جواب «از پولی که گذاشتم چقدر سود کردم؟» است و به هیچ فرضی دربارهٔ آینده نیاز ندارد.
+          </p>
+
+          <h3>چرا نمی‌شود سود کل را ساده بر مدت تقسیم کرد؟</h3>
+          <p>
+            از اولین خرید ۲۴۶ روز گذشته است. اگر ۲۹٪ را روی ۲۴۶ روز پخش کنیم، حدود ۴۳٪ در سال می‌شود.
+            این حساب فرض می‌کند همهٔ ۵۰ میلیون از روز اول سرمایه‌گذاری شده بود؛ در حالی که ۳۰ میلیون از آن فقط ۶۰ روز پیش وارد شده است.
+            اگر مدت هر خرید را به نسبت مبلغش میانگین بگیریم، پول به‌طور میانگین فقط حدود <strong>۱۱۶ روز</strong> در سرمایه‌گذاری بوده است.
+          </p>
+
+          <h3>جواب دوم: بازده سالانه با روش XIRR</h3>
+          <p>بازده سالانه نرخی است که اگر هر خرید از روز خودش تا روز ارزش‌گذاری با آن رشد کند، جمع همه دقیقاً با ارزش امروز برابر شود:</p>
+          <div class="article-formula" dir="ltr" tabindex="0" role="group" aria-label="فرمول"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block" dir="ltr" aria-label="ارزش امروز برابر مجموع مبلغ هر خرید ضرب در یک به علاوه نرخ سالانه به توان روزهای آن خرید تقسیم بر ۳۶۵"><mrow><mi>V</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>C</mi><mi>k</mi></msub><mo>×</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo>)</mo></mrow><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>/</mo><mn>365</mn></mrow></msup></mrow></math></div>
+          <p>
+            در این رابطه <math class="inline-math" xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr" aria-label="سی زیرنویس کا"><msub><mi>C</mi><mi>k</mi></msub></math> مبلغ هر خرید،
+            <math class="inline-math" xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr" aria-label="دی زیرنویس کا"><msub><mi>d</mi><mi>k</mi></msub></math> تعداد روزهای آن خرید تا روز ارزش‌گذاری،
+            <math class="inline-math" xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr" aria-label="V"><mi>V</mi></math> ارزش امروز و
+            <math class="inline-math" xmlns="http://www.w3.org/1998/Math/MathML" dir="ltr" aria-label="r"><mi>r</mi></math> بازده سالانه است.
+            این معادله فرمول مستقیم ندارد؛ نرخ‌های مختلف را امتحان می‌کنیم تا جمع با ارزش واقعی برابر شود:
+          </p>
+          <table class="guide-table">
+            <thead><tr><th scope="col">نرخ آزمایشی</th><th scope="col">جمع ارزش خریدها</th><th scope="col">نتیجه</th></tr></thead>
+            <tbody>
+              <tr><td>۰٪</td><td>۵۰٫۰ میلیون</td><td>کم است؛ نرخ باید بیشتر باشد</td></tr>
+              <tr><td>۱۰۰٪</td><td>۶۲٫۹ میلیون</td><td>کم است؛ نرخ باید بیشتر باشد</td></tr>
+              <tr><td><strong>۱۱۴٫۵٪</strong></td><td><strong>۶۴٫۵ میلیون</strong></td><td><strong>برابر با ارزش واقعی</strong></td></tr>
+              <tr><td>۱۵۰٪</td><td>۶۸٫۱ میلیون</td><td>زیاد است؛ نرخ باید کمتر باشد</td></tr>
+            </tbody>
+          </table>
+          <p>با نرخ ۱۱۴٫۵٪، هر خرید این‌طور رشد می‌کند:</p>
+          <table class="guide-table">
+            <thead><tr><th scope="col">خرید</th><th scope="col">روز تا ارزش‌گذاری</th><th scope="col">ضریب رشد</th><th scope="col">ارزش در ۱۴۰۵/۰۹/۱۵</th></tr></thead>
+            <tbody>
+              <tr><td>۱۰ میلیون</td><td>۲۴۶</td><td>۱٫۶۷۲</td><td>۱۶٫۷۲ میلیون</td></tr>
+              <tr><td>۱۰ میلیون</td><td>۱۵۳</td><td>۱٫۳۷۷</td><td>۱۳٫۷۷ میلیون</td></tr>
+              <tr><td>۳۰ میلیون</td><td>۶۰</td><td>۱٫۱۳۴</td><td>۳۴٫۰۱ میلیون</td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row" colspan="3">جمع</th><td>۶۴٫۵ میلیون</td></tr></tfoot>
+          </table>
+          <p>این همان روش تابع XIRR در اکسل است. <a href="/investment-return">ماشین‌حساب بازده سرمایه‌گذاری حساب کش</a> هم همین جدول‌ها را برای عددهای خودت در نتیجه نشان می‌دهد.</p>
+
+          <h3>چرا بازده سالانهٔ دوره‌های کوتاه گمراه‌کننده است؟</h3>
+          <p>
+            ۱۱۴٫۵٪ یعنی اگر پول با سرعت همین چند ماه یک سال کامل رشد کند. این عدد یک برون‌یابی است که فقط چند ماه داده پشتش است، نه سودی که به دست آمده.
+            به تغییرهای کوچک قیمت هم خیلی حساس است:
+          </p>
+          <table class="guide-table">
+            <thead><tr><th scope="col">ارزش امروز</th><th scope="col">سود کل</th><th scope="col">بازده سالانه</th></tr></thead>
+            <tbody>
+              <tr><td>۵٪ کمتر (۶۱٫۳ میلیون)</td><td>۲۲٫۶٪</td><td>۸۵٫۰٪</td></tr>
+              <tr><td>۶۴٫۵ میلیون</td><td>۲۹٫۰٪</td><td>۱۱۴٫۵٪</td></tr>
+              <tr><td>۵٪ بیشتر (۶۷٫۷ میلیون)</td><td>۳۵٫۵٪</td><td>۱۴۶٫۱٪</td></tr>
+            </tbody>
+          </table>
+          <p>
+            اگر همین ارزش ۶۴٫۵ میلیون یک سال دیرتر اندازه گرفته می‌شد، سود کل همان ۲۹٪ بود ولی بازده سالانه به حدود ۲۱٪ می‌رسید.
+            به همین دلیل، استانداردهای بین‌المللی گزارش عملکرد سرمایه‌گذاری (GIPS) سالانه‌کردن بازدهٔ دوره‌های کوتاه‌تر از یک سال را ممنوع می‌کنند.
+            حساب کش هم وقتی پول به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده، سود کل را عدد اصلی نتیجه نشان می‌دهد.
+          </p>
+          <p>
+            بازده سالانه برای مقایسه با نرخ‌های سالانه، مثل سود سپرده، مفید است. مقایسهٔ ملموس‌تر به تومان است:
+            اگر همین سه خرید با <a href="/articles/rate-guide" onclick="openArticlePermalink(event, this)">نرخ مرجع حساب کش</a> (۲۵٫۶٪ سالانه) رشد می‌کرد، امروز حدود ۵۳٫۸ میلیون تومان می‌شد، نه ۶۴٫۵ میلیون.
+          </p>
+
+          <h3>جواب سوم: رشد قیمت خود دارایی</h3>
+          <p>
+            قیمت هر واحد از ۱۰۰ هزار به ۱۵۰ هزار تومان رسیده؛ یعنی خود دارایی <strong>۵۰٪</strong> گران شده است. ولی سود تو ۲۹٪ است.
+            دلیلش این است که بیشتر پول (۳۰ میلیون) را وقتی خریدی که قیمت ۱۲۰ هزار بود، و آن پول از رشد اول دوره سهمی نبرد.
+          </p>
+          <p>
+            صندوق‌ها و سبدگردان‌ها معمولاً بازدهٔ «وزنی-زمانی» گزارش می‌کنند. این بازده عملکرد خود سبد را می‌سنجد و به زمان واریزهای تو بستگی ندارد؛
+            برای دارایی بدون سود نقدی و کارمزد، همان تغییر قیمت هر واحد است. برای همین ممکن است بازدهٔ گزارش‌شدهٔ یک سبد با سود تو خیلی فرق داشته باشد و هر دو درست باشند.
+          </p>
+
+          <h3>کدام عدد را بخوانیم؟</h3>
+          <table class="guide-table">
+            <thead><tr><th scope="col">عدد</th><th scope="col">جواب کدام سؤال است؟</th><th scope="col">در مثال</th></tr></thead>
+            <tbody>
+              <tr><td>سود کل</td><td>از پولی که گذاشتم چقدر سود کردم؟</td><td>۲۹٪</td></tr>
+              <tr><td>بازده سالانه (XIRR)</td><td>اگر پولم با همین سرعت یک سال رشد کند، چند درصد می‌شود؟ برای مقایسه با نرخ‌های سالانه</td><td>۱۱۴٫۵٪</td></tr>
+              <tr><td>رشد خود دارایی</td><td>قیمت دارایی یا عملکرد سبد چقدر بوده، جدا از زمان خریدهای من؟</td><td>۵۰٪</td></tr>
+            </tbody>
+          </table>
+
+          <h3>نکته‌های عملی برای ورود اطلاعات</h3>
+          <ul>
+            <li><strong>مبلغ هر خرید:</strong> کل پولی که پرداختی، همراه با کارمزد، اجرت یا هر هزینهٔ خرید دیگر.</li>
+            <li><strong>ارزش امروز:</strong> پولی که اگر همان روز بفروشی به دستت می‌رسد، یعنی با قیمت فروش و پس از کسر هزینهٔ فروش.</li>
+            <li><strong>فروش، برداشت یا سود نقدی در طول دوره:</strong> هر پولی که در میانهٔ راه گرفته‌ای را با تاریخش به‌عنوان برداشت وارد کن. سود کل می‌شود ارزش امروز به‌علاوهٔ برداشت‌ها منهای خریدها، و در معادلهٔ XIRR برداشت‌ها با علامت منفی می‌آیند. با برداشت‌های بزرگ، گاهی بیش از یک نرخ با عددها جور درمی‌آید؛ در آن صورت ماشین‌حساب نرخ سالانه را گزارش نمی‌کند.</li>
+            <li><strong>واحد پول:</strong> همهٔ مبلغ‌ها را با یک واحد، تومان یا ریال، وارد کن.</li>
+          </ul>
+          <p>
+            همهٔ این عددها پیش از اثر تورم و مالیات‌اند و ریسک سرمایه‌گذاری را نشان نمی‌دهند. این راهنما توصیهٔ سرمایه‌گذاری نیست؛ فقط روش خواندن عددهاست.
+          </p>
+          <p class="article-meta">
+            منابع:
+            <a href="https://support.microsoft.com/en-us/excel/functions/xirr-function?nochrome=true" target="_blank" rel="noopener noreferrer">تابع XIRR در مستندات مایکروسافت</a> و
+            <a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/overview-of-the-global-investment-performance-standards" target="_blank" rel="noopener noreferrer">مرور استانداردهای GIPS در مؤسسهٔ CFA</a>.
+          </p>
+        </div>
+      </details>
+    </article>
 
     <article class="card article-card" id="article-rate-guide" aria-labelledby="article-rate-guide-title" data-description="راهنمای نرخ مرجع حساب کش، برچسب‌های هزینه و بازده و تفاوت نرخ مؤثر با تورم؛ همراه با منابع و محدودیت‌های مقایسه." data-author="حساب کش" data-modified="2026-11-29">
       <h2 id="article-rate-guide-title" tabindex="-1"><a href="/articles/rate-guide" onclick="openArticlePermalink(event, this)">نرخ مرجع، برچسب‌های مقایسه و اثر تورم</a></h2>
@@ -889,6 +1053,7 @@
     <div class="learning-grid">
       <a href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false"><h3>نرخ مؤثر سالانه چیست؟ <span aria-hidden="true">↗</span></h3></a>
       <a href="/articles/rate-guide" onclick="openRateGuideArticle(); return false"><h3>نرخ مرجع، تگ‌ها و اثر تورم <span aria-hidden="true">↗</span></h3></a>
+      <a href="/articles/investment-return" onclick="openArticlePermalink(event, this)"><h3>سود سرمایه‌گذاری با چند خرید <span aria-hidden="true">↗</span></h3></a>
     </div>
   </section>
 
@@ -984,6 +1149,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=d35a849392"></script>
+<script defer src="./browser.js?v=21c914dc58"></script>
 </body>
 </html>

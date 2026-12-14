@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import calc from '../hesabkesh/calc.js';
-import {compound,investmentReturn} from '../hesabkesh/investment-math.js';
+import {compound,investmentReturn,investmentSteps} from '../hesabkesh/investment-math.js';
 import {parseSolarDate,solarDate} from '../hesabkesh/tools-dates.js';
 import {persianDigits,formatNumberInput,formatPaymentLines} from '../hesabkesh/number-display.js';
 assert.equal(persianDigits('1405/٠٨/۰۳'),'۱۴۰۵/۰۸/۰۳');
@@ -46,6 +46,40 @@ const expected=.173;
 const terminal=unsorted.reduce((sum,f)=>sum+f.amount*(1+expected)**((end-f.date)/year),0);
 near(returns(unsorted,terminal).annualRate,expected);
 for(const [deposits,final] of [[[],100],[[{date:end+day,amount:100}],120],[[{date:end,amount:100}],120],[[{date:end-year,amount:-10}],100],[[{date:end-year,amount:100}],-1],[[{date:end-year,amount:100},{date:end,amount:100}],50]]) assert.throws(()=>returns(deposits,final));
+{
+ const deposits=[['1405/06/18',4e9],['1405/05/21',1.1e9],['1405/04/31',1.5e9],['1405/04/25',1.5e9],['1405/02/22',5e8]].map(([d,amount])=>({date:parseSolarDate(d),amount}));
+ const finalDate=parseSolarDate('1405/09/23'), finalValue=12947100000;
+ const {annualRate}=investmentReturn({deposits,finalDate,finalValue});
+ const steps=investmentSteps({deposits,finalDate,finalValue,annualRate});
+ assert.deepEqual(steps.rows.map(row=>row.days),[216,151,145,124,96]);
+ near(steps.rows.reduce((sum,row)=>sum+row.value,0),finalValue);
+ assert.deepEqual(steps.trials.map(t=>Math.round(t.rate*1e4)/1e4),[0,2,Math.round(annualRate*1e4)/1e4,2.5]);
+ assert.deepEqual(steps.trials.map(t=>t.direction),['higher','higher',undefined,'lower']);
+ assert.equal(steps.days,216); assert.ok(Math.abs(steps.weightedDays-124.7)<.1);
+ assert.ok(Math.abs(investmentReturn({deposits,finalDate,finalValue}).weightedDays-124.7)<.1);
+ const reference=investmentSteps({deposits,finalDate,finalValue,annualRate,referenceRate:.256}).referenceValue;
+ near(reference,deposits.reduce((sum,d)=>sum+d.amount*1.256**((finalDate-d.date)/year),0));
+ const loss=investmentSteps({deposits:[{date:end-year,amount:100}],finalDate:end,finalValue:0,annualRate:-1});
+ assert.equal(loss.rows[0].value,0); assert.deepEqual(loss.trials.map(t=>t.rate),[-1,0]);
+}
+{
+ // Withdrawals: the solved rate must reproduce the final value with signed flows.
+ const flows=[{date:end-2*year,amount:1000},{date:end-year,amount:300,withdrawal:true},{date:end-182*day,amount:200}];
+ const signed=r=>flows.reduce((sum,f)=>sum+(f.withdrawal?-1:1)*f.amount*(1+r)**((end-f.date)/year),0);
+ const res=returns(flows,1100);
+ near(signed(res.annualRate),1100);
+ assert.equal(res.total,1200); assert.equal(res.withdrawn,300); assert.equal(res.profit,200); near(res.totalReturn,200/1200);
+ // Selling everything: final value zero, withdrawal on the valuation day.
+ const sold=returns([{date:end-year,amount:100},{date:end,amount:120,withdrawal:true}],0);
+ near(sold.annualRate,.2); assert.equal(sold.profit,20);
+ // Withdrawal before any deposit is refused; two fitting rates are refused.
+ assert.throws(()=>returns([{date:end-2*year,amount:50,withdrawal:true},{date:end-year,amount:100}],60),/قبل از اولین واریز/);
+ // 100x³ − 230x² + 132x = 0 holds for both x = 1.1 and x = 1.2 (10% and 20%).
+ assert.throws(()=>returns([{date:end-3*year,amount:100},{date:end-2*year,amount:230,withdrawal:true},{date:end-year,amount:132}],0),/بیش از یک نرخ/);
+ const steps=investmentSteps({deposits:flows,finalDate:end,finalValue:1100,annualRate:res.annualRate});
+ near(steps.rows.reduce((sum,row)=>sum+row.value,0),1100);
+ assert.ok(steps.trials.every(t=>t.solution||['below','above'].includes(t.direction)));
+}
 assert.equal(parseSolarDate('۱۴۰۵/۰۸/۰۳'),end);
 assert.equal(solarDate(end),'1405/08/03');
 assert.equal(parseSolarDate('١٤٠٥/٠٨/٠٣'),end);

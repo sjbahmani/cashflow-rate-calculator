@@ -732,6 +732,7 @@ function buildStateParams(prefix) {
     p.set('tab', active.id === 'panel-articles' ? 'articles' : 'tools');
     if (active.id === 'panel-articles') p.set('calc', 'tools');
     p.set('tool', document.getElementById('tool-return').hidden ? 'compound' : 'return');
+    if (typeof moreToolsState === 'function') moreToolsState(p);
     return p;
   }
   const isArticles = !prefix && active && active.id === 'panel-articles';
@@ -824,6 +825,7 @@ function restoreFromUrl() {
   if (p.get('calc') === 'tools') lastCalculatorTab = 'tools';
   if (p.get('tool') === 'return') selectMoreTool('return');
   if (['loan', 'articles', 'tools'].includes(p.get('tab'))) switchTab(p.get('tab'));
+  if (p.get('tab') === 'tools' && typeof restoreMoreTools === 'function') restoreMoreTools(p);
 
   // Calculate shared results without moving focus during restoration.
   if (p.get('shared') === '1' && p.get('cash') && p.get('tab') !== 'loan') calcInstallment();

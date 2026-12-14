@@ -622,14 +622,14 @@ exports.default = {
     <h2 id="seo-title">بازده سرمایه‌گذاری با چند واریز چگونه محاسبه می‌شود؟</h2>
     <p>تقسیم سود کل بر مجموع واریزها، مدت حضور هر مبلغ در سرمایه‌گذاری را نشان نمی‌دهد. برای محاسبه بازده سالانه، مبلغ و تاریخ شمسی هر واریز، تاریخ ارزش‌گذاری و ارزش کل دارایی در آن تاریخ را در ابزار بالا وارد کنید.</p>
     <h3>روش XIRR چیست؟</h3>
-    <p>این ابزار نرخی را پیدا می‌کند که ارزش واریزها با توجه به فاصله زمانی آن‌ها تا تاریخ نهایی، با ارزش نهایی دارایی برابر شود. مبنای سال ۳۶۵ روز است و فاصله واریزها می‌تواند نامنظم باشد. ابزار برای واریزها و یک ارزش نهایی طراحی شده است و جریان برداشت میان‌دوره‌ای را دریافت نمی‌کند.</p>
+    <p>این ابزار نرخی را پیدا می‌کند که ارزش واریزها با توجه به فاصله زمانی آن‌ها تا تاریخ نهایی، با ارزش نهایی دارایی برابر شود. مبنای سال ۳۶۵ روز است و فاصله واریزها می‌تواند نامنظم باشد. برداشت‌های میان‌دوره‌ای هم با تاریخ و مبلغ وارد می‌شوند و در معادله با علامت منفی حساب می‌شوند.</p>
     <p>برای نمونه، اگر فقط یک واریز ۱۰۰ میلیون تومانی داشته باشید و دقیقاً ۳۶۵ روز بعد ارزش دارایی ۱۲۰ میلیون تومان باشد، بازده سالانه ۲۰ درصد است. در چند واریز، زمان ورود تک‌تک مبلغ‌ها در نتیجه اثر دارد.</p>
     <h3>تفاوت سود کل و بازده سالانه</h3>
-    <p>سود یا زیان کل، تفاوت ارزش نهایی با مجموع واریزهاست. بازده سالانه زمان را هم لحاظ می‌کند و می‌تواند منفی باشد. سالانه‌کردن نتیجه دوره‌های کوتاه ممکن است عدد بسیار بزرگی بسازد؛ این عدد پیش‌بینی سود آینده یا بازده تعدیل‌شده با تورم نیست.</p>
-    <p>برای برآورد رشد یک سرمایه اولیه با نرخ ماهانه ثابت، از <a href="/compound-interest">محاسبه سود مرکب</a> استفاده کنید.</p>
+    <p>سود یا زیان کل، تفاوت ارزش نهایی با مجموع واریزهاست. بازده سالانه زمان را هم لحاظ می‌کند و می‌تواند منفی باشد. سالانه‌کردن نتیجه دوره‌های کوتاه ممکن است عدد بسیار بزرگی بسازد؛ این عدد پیش‌بینی سود آینده یا بازده تعدیل‌شده با تورم نیست. برای همین، اگر پول به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده باشد، ابزار سود کل دوره را عدد اصلی نشان می‌دهد و بازده سالانه را فقط برای مقایسه با نرخ‌های سالانه کنار آن می‌آورد.</p>
+    <p>برای مثال قدم‌به‌قدم و تفاوت سود کل، بازده سالانه و رشد خود دارایی، <a href="/articles/investment-return">راهنمای محاسبه سود سرمایه‌گذاری با چند خرید</a> را بخوانید. برای برآورد رشد یک سرمایه اولیه با نرخ ماهانه ثابت، از <a href="/compound-interest">محاسبه سود مرکب</a> استفاده کنید.</p>
     <h3>چرا دو واریز با جمع یکسان نتیجه متفاوتی دارند؟</h3>
     <p>واریز ۱۰۰ میلیون تومان در ابتدای دوره با واریز همان مبلغ نزدیک پایان دوره، زمان رشد یکسانی ندارد. به همین دلیل دو سرمایه‌گذاری با جمع واریز و ارزش نهایی برابر، ممکن است بازده سالانه متفاوتی داشته باشند. تاریخ هر واریز را جدا ثبت کنید؛ جمع‌کردن همه مبالغ در یک تاریخ نتیجه را عوض می‌کند.</p>
-    <p>ارزش نهایی باید ارزش کل همان دارایی‌ها در تاریخ ارزش‌گذاری باشد. این فرم برداشت میان‌دوره‌ای یا توزیع سود نقدی را دریافت نمی‌کند؛ برای چنین حسابی، نتیجه با حذف آن پرداخت‌ها ناقص خواهد بود. همه مبلغ‌ها را با یک واحد وارد کنید و تاریخ شمسی واقعی را به کار ببرید.</p>
+    <p>ارزش نهایی باید ارزش کل همان دارایی‌ها در تاریخ ارزش‌گذاری باشد. اگر در طول دوره بخشی را فروخته‌اید، پولی برداشته‌اید یا سود نقدی گرفته‌اید، آن را با تاریخ به‌عنوان برداشت وارد کنید؛ حذف این پرداخت‌ها نتیجه را ناقص می‌کند. همه مبلغ‌ها را با یک واحد وارد کنید و تاریخ شمسی واقعی را به کار ببرید.</p>
 
 `
   }
@@ -1454,6 +1454,7 @@ function buildStateParams(prefix) {
     p.set('tab', active.id === 'panel-articles' ? 'articles' : 'tools');
     if (active.id === 'panel-articles') p.set('calc', 'tools');
     p.set('tool', document.getElementById('tool-return').hidden ? 'compound' : 'return');
+    if (typeof moreToolsState === 'function') moreToolsState(p);
     return p;
   }
   const isArticles = !prefix && active && active.id === 'panel-articles';
@@ -1546,6 +1547,7 @@ function restoreFromUrl() {
   if (p.get('calc') === 'tools') lastCalculatorTab = 'tools';
   if (p.get('tool') === 'return') selectMoreTool('return');
   if (['loan', 'articles', 'tools'].includes(p.get('tab'))) switchTab(p.get('tab'));
+  if (p.get('tab') === 'tools' && typeof restoreMoreTools === 'function') restoreMoreTools(p);
 
   // Calculate shared results without moving focus during restoration.
   if (p.get('shared') === '1' && p.get('cash') && p.get('tab') !== 'loan') calcInstallment();
@@ -1763,7 +1765,9 @@ function updateReceipt(prefix) {
 }
 async function shareReceipt(button, prefix) {
   if (!receiptStates[prefix]) return;
-  const params = new URLSearchParams(receiptStates[prefix]);
+  await shareParams(button, new URLSearchParams(receiptStates[prefix]));
+}
+async function shareParams(button, params) {
   params.set('shared', '1');
   const url = new URL(location.pathname, location.origin);
   url.search = params.toString();
@@ -1833,32 +1837,40 @@ function compound({principal, monthlyRate, months}) {
   return {finalValue, profit: finalValue - principal, simpleValue, compoundExtra: finalValue - simpleValue, annualRate};
 }
 
-// Deposits grow to the terminal valuation. With positive deposits and one
-// terminal value this equation is monotonic, so bisection has a unique root.
+// Deposits (and optional withdrawals, flagged withdrawal:true) grow to the
+// terminal valuation: sum of signed flows × (1+r)^years = final value.
+// With deposits only the equation is monotonic, so bisection has a unique root.
+// Withdrawals can make it non-monotonic, so every root in a wide scan is found
+// and an ambiguous result is refused rather than one root picked silently.
 // Solve in log(1+r), allowing negative annual returns without crossing r=-1.
 function investmentReturn({deposits, finalDate, finalValue}) {
   if (!Array.isArray(deposits) || !deposits.length) throw new Error('حداقل یک واریز اضافه کن.');
   if (!Number.isFinite(finalDate)) throw new Error('تاریخ ارزش‌گذاری معتبر نیست.');
   if (!Number.isFinite(finalValue) || finalValue < 0) throw new Error('ارزش نهایی باید صفر یا بیشتر باشد.');
   if (finalValue > Number.MAX_SAFE_INTEGER) throw new Error('ارزش نهایی برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-  let total = 0, earliest = finalDate, sameDay = 0;
+  let total = 0, withdrawn = 0, earliest = finalDate, sameDay = 0, depositYears = 0;
   const flows = deposits.map(deposit => {
-    if (!Number.isFinite(deposit.amount) || deposit.amount <= 0) throw new Error('مبلغ همهٔ واریزها باید بیشتر از صفر باشد.');
-    if (!Number.isFinite(deposit.date)) throw new Error('تاریخ یکی از واریزها معتبر نیست.');
-    if (deposit.date > finalDate) throw new Error('تاریخ واریز نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.');
-    total += deposit.amount;
-    earliest = Math.min(earliest, deposit.date);
-    if (deposit.date === finalDate) sameDay += deposit.amount;
-    return {amount:deposit.amount, years:(finalDate - deposit.date) / DAY / 365};
+    const out = deposit.withdrawal === true;
+    if (!Number.isFinite(deposit.amount) || deposit.amount <= 0) throw new Error(out ? 'مبلغ همهٔ برداشت‌ها باید بیشتر از صفر باشد.' : 'مبلغ همهٔ واریزها باید بیشتر از صفر باشد.');
+    if (!Number.isFinite(deposit.date)) throw new Error(out ? 'تاریخ یکی از برداشت‌ها معتبر نیست.' : 'تاریخ یکی از واریزها معتبر نیست.');
+    if (deposit.date > finalDate) throw new Error(out ? 'تاریخ برداشت نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.' : 'تاریخ واریز نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.');
+    const years = (finalDate - deposit.date) / DAY / 365;
+    if (out) withdrawn += deposit.amount;
+    else { total += deposit.amount; depositYears += deposit.amount * years; earliest = Math.min(earliest, deposit.date); }
+    if (deposit.date === finalDate) sameDay += out ? -deposit.amount : deposit.amount;
+    return {amount:out ? -deposit.amount : deposit.amount, date:deposit.date, years};
   });
-  if (!Number.isFinite(total) || total > Number.MAX_SAFE_INTEGER) throw new Error('مجموع واریزها بیش از محدودهٔ محاسبه است.');
+  if (!total) throw new Error('حداقل یک واریز اضافه کن.');
+  if (!Number.isFinite(total + withdrawn) || total > Number.MAX_SAFE_INTEGER || withdrawn > Number.MAX_SAFE_INTEGER) throw new Error('مجموع مبلغ‌ها بیش از محدودهٔ محاسبه است.');
+  if (flows.some(flow => flow.amount < 0 && flow.date < earliest)) throw new Error('قبل از اولین واریز نمی‌شود برداشت کرد؛ تاریخ برداشت‌ها را بررسی کن.');
   if (earliest === finalDate) throw new Error('برای بازده سالانه، حداقل یک واریز باید قبل از تاریخ ارزش‌گذاری باشد.');
   if (sameDay > 0 && finalValue <= sameDay) throw new Error('با این ارزش نهایی و واریزِ روز آخر، بازده سالانهٔ قابل محاسبه‌ای وجود ندارد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
+  // Normalised so the search works the same for small and large amounts.
+  const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
+  const target = finalValue / total;
   let annualRate;
-  if (finalValue === 0) annualRate = -1;
-  else {
-    const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
-    const target = finalValue / total;
+  if (!withdrawn && finalValue === 0) annualRate = -1;
+  else if (!withdrawn) {
     let low = -1, high = 1;
     while (balance(low) > target && low > -1024) low *= 2;
     while (balance(high) < target && high < 1024) high *= 2;
@@ -1868,20 +1880,84 @@ function investmentReturn({deposits, finalDate, finalValue}) {
       if (balance(middle) > target) high = middle; else low = middle;
     }
     annualRate = Math.expm1((low + high) / 2);
-    if (!Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  } else {
+    // Scan log(1+r) from about -1100 to +1100, densest near zero, and bisect
+    // every sign change of balance − target.
+    const gap = q => balance(q) - target;
+    const roots = [];
+    let previousQ, previousGap;
+    for (let i = 0; i <= 4000; i++) {
+      const u = -7 + 14 * i / 4000;
+      const q = Math.sign(u) * Math.expm1(Math.abs(u));
+      const value = gap(q);
+      if (Number.isNaN(value)) continue;
+      if (previousGap !== undefined && ((previousGap < 0 && value >= 0) || (previousGap > 0 && value <= 0))) {
+        let low = previousQ, high = q;
+        const rising = previousGap < 0;
+        for (let j = 0; j < 200; j++) {
+          const middle = (low + high) / 2;
+          if ((gap(middle) < 0) === rising) low = middle; else high = middle;
+        }
+        roots.push((low + high) / 2);
+      }
+      previousQ = q; previousGap = value;
+    }
+    if (!roots.length) throw new Error('با این واریزها، برداشت‌ها و ارزش نهایی، بازده سالانهٔ قابل محاسبه‌ای پیدا نشد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
+    if (roots.length > 1) throw new Error('با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد. سود یا زیان کل این دوره '+Math.round(finalValue + withdrawn - total).toLocaleString('fa-IR')+' تومان است.');
+    annualRate = Math.expm1(roots[0]);
   }
-  return {annualRate, total, profit:finalValue - total, totalReturn:finalValue / total - 1, days:Math.round((finalDate - earliest) / DAY)};
+  if (!Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  // Amount-weighted average time the deposited money was invested, in days.
+  const weightedDays = depositYears / total * 365;
+  const profit = finalValue + withdrawn - total;
+  return {annualRate, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
 }
 
-Object.assign(exports, {compound,investmentReturn});
+// Worked breakdown for the result card: each deposit grown at the solved rate,
+// plus a few trial rates showing how the search narrows onto it.
+function investmentSteps({deposits, finalDate, finalValue, annualRate, referenceRate}) {
+  const grow = (rate, years) => rate === -1 ? (years === 0 ? 1 : 0) : Math.exp(years * Math.log1p(rate));
+  // Withdrawals carry a negative amount: money taken out stops growing.
+  const rows = deposits.map(deposit => {
+    const days = Math.round((finalDate - deposit.date) / DAY);
+    const factor = grow(annualRate, days / 365);
+    const amount = deposit.withdrawal === true ? -deposit.amount : deposit.amount;
+    return {date:deposit.date, amount, withdrawal:amount < 0, days, factor, value:amount * factor};
+  }).sort((a, b) => a.date - b.date);
+  const valueAt = rate => rows.reduce((sum, row) => sum + row.amount * grow(rate, row.days / 365), 0);
+  const size = Math.abs(annualRate);
+  const step = size < .2 ? .05 : size < 1 ? .1 : size < 5 ? .5 : Math.pow(10, Math.floor(Math.log10(size)));
+  const near = rate => Math.abs(rate - annualRate) < 1e-9;
+  let below = Math.floor(annualRate / step) * step, above = Math.ceil(annualRate / step) * step;
+  if (near(below)) below -= step;
+  if (near(above)) above += step;
+  const candidates = annualRate > -1 ? [0, below, above] : [0];
+  const trials = [...new Set(candidates.map(rate => Math.round(rate * 1e6) / 1e6))]
+    .filter(rate => rate > -1 && !near(rate))
+    .map(rate => ({rate, value:valueAt(rate)}));
+  trials.push({rate:annualRate, value:valueAt(annualRate), solution:true});
+  trials.sort((a, b) => a.rate - b.rate);
+  // With deposits only, value rises with the rate, so a low value means the rate
+  // must go up. Withdrawals break that, so only say whether it is below or above.
+  const monotonic = rows.every(row => !row.withdrawal);
+  for (const trial of trials) if (!trial.solution) trial.direction = monotonic ? (trial.value < finalValue ? 'higher' : 'lower') : (trial.value < finalValue ? 'below' : 'above');
+  const depositRows = rows.filter(row => !row.withdrawal);
+  const total = depositRows.reduce((sum, row) => sum + row.amount, 0);
+  const days = depositRows.length ? depositRows[0].days : 0;
+  const weightedDays = depositRows.reduce((sum, row) => sum + row.amount * row.days, 0) / total;
+  const referenceValue = Number.isFinite(referenceRate) ? valueAt(referenceRate) : undefined;
+  return {rows, trials, weightedDays, days, referenceValue};
+}
+
+Object.assign(exports, {compound,investmentReturn,investmentSteps});
 return exports;
 })();
 ;
 hesabkeshModules["more-tools.js"] = (() => {
 'use strict';
 const exports = {};
-const {compound, investmentReturn} = hesabkeshModules["investment-math.js"];
-const {solarDate, parseSolarDate} = hesabkeshModules["tools-dates.js"];
+const {compound, investmentReturn, investmentSteps} = hesabkeshModules["investment-math.js"];
+const {solarDate, parseSolarDate, englishDigits} = hesabkeshModules["tools-dates.js"];
 const calc = hesabkeshModules["calc.js"].default;
 const {persianDigits, formatNumberInput} = hesabkeshModules["number-display.js"];
 const $ = id => document.getElementById(id);
@@ -1895,6 +1971,7 @@ const percent = value => {
 const setText = (id,value) => { $(id).textContent = value; };
 let compoundMode = 'percent';
 let nextDepositId = 0;
+let restoring = false;
 
 window.selectMoreTool = name => {
   for (const tool of ['compound','return']) {
@@ -1970,6 +2047,7 @@ function showResult(prefix) {
   $(prefix+'-placeholder').hidden = true;
   const result = $(prefix+'-result');
   result.hidden = false;
+  if (restoring) return;
   result.focus({preventScroll:true});
   if (matchMedia('(max-width:680px)').matches) result.scrollIntoView({block:'start',behavior:preferredScrollBehavior()});
 }
@@ -2006,23 +2084,35 @@ function todaySolar() {
   const p = Object.fromEntries(parts.map(p=>[p.type,p.value]));
   return persianDigits(p.year+'/'+p.month+'/'+p.day);
 }
+const isWithdrawal = row => row.querySelector('.flow-type').value === 'withdrawal';
+const flowName = row => isWithdrawal(row) ? 'برداشت' : 'واریز';
 function refreshDepositLabels() {
   const rows = [...$('investment-deposits').children];
-  rows.forEach((row,index) => {
-    row.querySelector('strong').textContent = 'واریز '+calc.toPersian(index+1);
-    const remove = row.querySelector('button');
+  const counts = {واریز:0, برداشت:0};
+  rows.forEach(row => {
+    const name = flowName(row);
+    const label = name+' '+calc.toPersian(++counts[name]);
+    row.dataset.label = label;
+    row.dataset.kind = name === 'برداشت' ? 'withdrawal' : 'deposit';
+    row.querySelector('strong').textContent = label;
+    row.querySelector('.flow-date-label').textContent = 'تاریخ '+name+' ';
+    row.querySelector('.flow-amount-label').textContent = 'مبلغ '+name+' ';
+    row.querySelector('.flow-type').setAttribute('aria-label','نوع '+label);
+    const remove = row.querySelector('.deposit-remove');
     remove.hidden = rows.length === 1;
-    remove.setAttribute('aria-label','حذف واریز '+calc.toPersian(index+1));
+    remove.setAttribute('aria-label','حذف '+label);
   });
 }
-function addDeposit(date='',amount='') {
+function addDeposit(date='',amount='',withdrawal=false) {
   const id = ++nextDepositId;
   const row = document.createElement('div');
   row.className = 'investment-deposit';
-  row.innerHTML = `<div class="deposit-heading"><strong></strong><button class="deposit-remove" type="button">حذف</button></div><div class="row-2"><div class="field"><label for="deposit-date-${id}">تاریخ واریز <span class="hint">(شمسی)</span></label><input id="deposit-date-${id}" class="deposit-date" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۴/۰۸/۰۳" aria-describedby="investment-dates-help" autocomplete="off" required></div><div class="field"><label for="deposit-amount-${id}">مبلغ واریز <span class="hint">(تومان)</span></label><input id="deposit-amount-${id}" class="deposit-amount" type="text" inputmode="numeric" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰" autocomplete="off" required></div></div>`;
+  row.innerHTML = `<div class="deposit-heading"><strong></strong><select class="flow-type"><option value="deposit">واریز</option><option value="withdrawal">برداشت</option></select><button class="deposit-remove" type="button">حذف</button></div><div class="row-2"><div class="field"><label for="deposit-date-${id}"><span class="flow-date-label">تاریخ واریز </span><span class="hint">(شمسی)</span></label><input id="deposit-date-${id}" class="deposit-date" type="text" dir="ltr" inputmode="numeric" placeholder="۱۴۰۴/۰۸/۰۳" aria-describedby="investment-dates-help" autocomplete="off" required></div><div class="field"><label for="deposit-amount-${id}"><span class="flow-amount-label">مبلغ واریز </span><span class="hint">(تومان)</span></label><input id="deposit-amount-${id}" class="deposit-amount" type="text" inputmode="numeric" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰" autocomplete="off" required></div></div>`;
   row.querySelector('.deposit-date').value = formatNumberInput(date, 'date');
   row.querySelector('.deposit-amount').value = formatNumberInput(amount, 'money');
-  row.querySelector('button').addEventListener('click',() => {
+  row.querySelector('.flow-type').value = withdrawal ? 'withdrawal' : 'deposit';
+  row.querySelector('.flow-type').addEventListener('change', refreshDepositLabels);
+  row.querySelector('.deposit-remove').addEventListener('click',() => {
     if ($('investment-deposits').children.length <= 1) return;
     const next = row.nextElementSibling || row.previousElementSibling;
     row.remove(); refreshDepositLabels(); invalidate('return');
@@ -2034,6 +2124,9 @@ function addDeposit(date='',amount='') {
 }
 $('investment-add').addEventListener('click',() => {
   const row = addDeposit(); invalidate('return'); row.querySelector('input').focus();
+});
+$('investment-add-withdrawal').addEventListener('click',() => {
+  const row = addDeposit('','',true); invalidate('return'); row.querySelector('input').focus();
 });
 for (const prefix of ['compound','return']) {
   $(prefix+'-form').addEventListener('input',() => invalidate(prefix));
@@ -2079,26 +2172,115 @@ $('return-form').addEventListener('submit',event => {
     const finalValue = readRequired('investment-final-value','ارزش نهایی دارایی');
     requireCondition('investment-final-value', finalValue >= 0, 'ارزش نهایی دارایی باید صفر یا بیشتر باشد.');
     requireCondition('investment-final-value', finalValue <= Number.MAX_SAFE_INTEGER, 'ارزش نهایی برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-    const deposits = [...$('investment-deposits').children].map((row,index) => {
-      const date = dateValue(row.querySelector('.deposit-date'),'تاریخ واریز '+calc.toPersian(index+1));
-      if (date > finalDate) throw Object.assign(new Error('تاریخ واریز نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.'), {field:row.querySelector('.deposit-date')});
+    const deposits = [...$('investment-deposits').children].map(row => {
+      const label = row.dataset.label, withdrawal = isWithdrawal(row);
+      const date = dateValue(row.querySelector('.deposit-date'),'تاریخ '+label);
+      if (date > finalDate) throw Object.assign(new Error('تاریخ '+label+' نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.'), {field:row.querySelector('.deposit-date')});
       const field = row.querySelector('.deposit-amount');
       const amount = number(field);
-      if (!Number.isFinite(amount) || amount <= 0) throw Object.assign(new Error('مبلغ واریز '+calc.toPersian(index+1)+' باید بیشتر از صفر باشد.'),{field});
-      if (amount > Number.MAX_SAFE_INTEGER) throw Object.assign(new Error('مبلغ واریز برای محاسبهٔ دقیق بیش از حد بزرگ است.'), {field});
-      return {date,amount};
+      if (!Number.isFinite(amount) || amount <= 0) throw Object.assign(new Error('مبلغ '+label+' باید بیشتر از صفر باشد.'),{field});
+      if (amount > Number.MAX_SAFE_INTEGER) throw Object.assign(new Error('مبلغ '+label+' برای محاسبهٔ دقیق بیش از حد بزرگ است.'), {field});
+      return withdrawal ? {date,amount,withdrawal} : {date,amount};
     });
     const result = investmentReturn({deposits,finalDate,finalValue});
-    setText('investment-annual',percent(result.annualRate)); setText('investment-total',money(result.total));
+    // When the money was invested for less than a year on average, annualizing
+    // extrapolates a short result (GIPS forbids it for sub-year periods), so the
+    // period return leads and the annualized rate is shown as a what-if.
+    const short = result.weightedDays < 365;
+    setText('investment-headline-label', short ? 'سود یا زیان کل دوره' : 'بازده مؤثر سالانه');
+    setText('investment-annual', percent(short ? result.totalReturn : result.annualRate));
+    setText('investment-growth-label', short ? 'بازده سالانه (اگر همین سرعت یک سال کامل ادامه پیدا کند)' : 'درصد سود یا زیان کل دوره');
+    setText('investment-growth', percent(short ? result.annualRate : result.totalReturn));
+    setText('investment-total',money(result.total));
     renderReturnReference('investment', result.annualRate);
-    renderInvestmentChart('investment',result.total,finalValue);
+    if (short) $('investment-badge').textContent = 'بازده سالانه '+$('investment-badge').textContent;
+    // Money already taken out counts toward the outcome, alongside what is left.
+    renderInvestmentChart('investment',result.total,finalValue + result.withdrawn);
+    $('investment-withdrawn-row').hidden = !result.withdrawn;
+    setText('investment-withdrawn',money(result.withdrawn));
     setText('investment-final',money(finalValue)); setText('investment-profit',money(result.profit));
-    setText('investment-growth',percent(result.totalReturn));
     const period = 'از اولین واریز تا ارزش‌گذاری '+calc.toPersian(result.days)+' روز گذشته است.';
-    const annualized = result.days < 365 ? ' این نرخ، معادل سالانهٔ بازده همین دورهٔ کوتاه است.' : '';
+    const reason = result.days < 365 ? 'چون دوره کمتر از یک سال است' : 'چون پول تو به‌طور میانگین کمتر از یک سال در سرمایه‌گذاری بوده';
+    const annualized = short ? ' '+reason+'، سود واقعی همین دوره نشان داده شده؛ بازده سالانه فقط برای مقایسه با نرخ‌های سالانه است.' : '';
     setText('investment-summary',period+annualized);
+    const steps = investmentSteps({deposits,finalDate,finalValue,annualRate:result.annualRate,referenceRate:calc.COMPARISON_BENCHMARK.effectiveAnnual/100});
+    setText('investment-reference', money(steps.referenceValue));
+    renderInvestmentSteps(steps, result, finalValue);
     showResult('return');
   } catch(error) { showError('return',error); }
+});
+function renderInvestmentSteps(steps, result, finalValue) {
+  const plain = value => moneyFormat.format(value);
+  const factor = value => new Intl.NumberFormat('fa-IR',{maximumFractionDigits:3,minimumFractionDigits:3}).format(value);
+  const cell = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
+  setText('investment-steps-rate', percent(result.annualRate));
+  setText('investment-steps-base', factor(1 + result.annualRate));
+  $('investment-steps-withdrawal-note').hidden = !steps.rows.some(row => row.withdrawal);
+  $('investment-steps-rows').replaceChildren(...steps.rows.map(row => {
+    const tr = document.createElement('tr');
+    if (row.withdrawal) tr.className = 'steps-withdrawal';
+    tr.append(cell('td',persianDigits(solarDate(row.date))+(row.withdrawal ? ' (برداشت)' : '')), cell('td',plain(row.amount)), cell('td',calc.toPersian(row.days)), cell('td',factor(row.factor)), cell('td',plain(row.value)));
+    return tr;
+  }));
+  setText('investment-steps-sum', plain(steps.rows.reduce((sum,row) => sum + row.value, 0)));
+  setText('investment-steps-target', money(finalValue));
+  const verdict = {higher:'کمتر از ارزش واقعی؛ نرخ باید بیشتر باشد', lower:'بیشتر از ارزش واقعی؛ نرخ باید کمتر باشد', below:'کمتر از ارزش واقعی', above:'بیشتر از ارزش واقعی'};
+  $('investment-steps-trials').replaceChildren(...steps.trials.map(trial => {
+    const tr = document.createElement('tr');
+    if (trial.solution) tr.className = 'steps-solution';
+    tr.append(cell('td',percent(trial.rate)), cell('td',plain(trial.value)), cell('td',trial.solution ? 'برابر با ارزش واقعی ✓' : verdict[trial.direction]));
+    return tr;
+  }));
+  const average = Math.round(steps.weightedDays);
+  setText('investment-steps-average', average < steps.days
+    ? 'از اولین واریز '+calc.toPersian(steps.days)+' روز گذشته، اما با در نظر گرفتن مبلغ هر واریز، پول تو به‌طور میانگین فقط حدود '+calc.toPersian(average)+' روز در سرمایه‌گذاری بوده است. برای همین نمی‌شود سود کل را ساده روی کل دوره پخش کرد.'
+    : '');
+}
+// Shareable links: the active tool's inputs live in the query string, so a copied
+// URL reopens the same form; shared=1 also recalculates it.
+const rawDate = field => englishDigits(field.value.trim()).replace(/\//g, '-').replace(/[^0-9-]/g, '');
+const rawAmount = field => { const value = number(field); return Number.isFinite(value) ? String(value) : ''; };
+window.moreToolsState = params => {
+  const put = (key, value) => { if (value) params.set(key, value); };
+  if ($('tool-return').hidden) {
+    put('principal', rawAmount($('compound-principal')));
+    put('yield', rawAmount($('compound-yield')));
+    if (compoundMode === 'amount') params.set('ymode', 'amount');
+    put('months', rawAmount($('compound-months')));
+    return;
+  }
+  for (const row of $('investment-deposits').children) {
+    const date = rawDate(row.querySelector('.deposit-date')), amount = rawAmount(row.querySelector('.deposit-amount'));
+    if (date || amount) params.append('dep', date+'_'+(isWithdrawal(row) ? '-' : '')+amount);
+  }
+  put('end', rawDate($('investment-final-date')));
+  put('value', rawAmount($('investment-final-value')));
+};
+window.restoreMoreTools = params => {
+  const fill = (id, key, kind) => { if (params.get(key)) $(id).value = formatNumberInput(params.get(key), kind); };
+  restoring = true;
+  try {
+    if (params.get('tool') === 'return') {
+      const deposits = params.getAll('dep').map(value => value.split('_'));
+      if (deposits.length) {
+        $('investment-deposits').replaceChildren();
+        // A leading minus on the amount marks a withdrawal.
+        for (const [date='', amount=''] of deposits) addDeposit(date, amount.replace(/^-/, ''), amount.startsWith('-'));
+      }
+      fill('investment-final-date', 'end', 'date');
+      fill('investment-final-value', 'value', 'money');
+      if (params.get('shared') === '1' && deposits.length && params.get('value')) $('return-form').requestSubmit();
+    } else {
+      if (params.get('ymode') === 'amount') setCompoundMode('amount');
+      fill('compound-principal', 'principal', 'money');
+      fill('compound-yield', 'yield', compoundMode === 'amount' ? 'money' : 'rate');
+      fill('compound-months', 'months', 'count');
+      if (params.get('shared') === '1' && params.get('principal')) $('compound-form').requestSubmit();
+    }
+  } finally { restoring = false; }
+};
+document.querySelectorAll('[data-share-tool]').forEach(button => {
+  button.addEventListener('click', () => shareParams(button, buildStateParams()));
 });
 $('compound-example').addEventListener('click',() => {
   setCompoundMode('percent'); $('compound-principal').value='۱۰۰٬۰۰۰٬۰۰۰';

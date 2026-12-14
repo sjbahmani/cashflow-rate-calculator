@@ -13,32 +13,40 @@ export function compound({principal, monthlyRate, months}) {
   return {finalValue, profit: finalValue - principal, simpleValue, compoundExtra: finalValue - simpleValue, annualRate};
 }
 
-// Deposits grow to the terminal valuation. With positive deposits and one
-// terminal value this equation is monotonic, so bisection has a unique root.
+// Deposits (and optional withdrawals, flagged withdrawal:true) grow to the
+// terminal valuation: sum of signed flows × (1+r)^years = final value.
+// With deposits only the equation is monotonic, so bisection has a unique root.
+// Withdrawals can make it non-monotonic, so every root in a wide scan is found
+// and an ambiguous result is refused rather than one root picked silently.
 // Solve in log(1+r), allowing negative annual returns without crossing r=-1.
 export function investmentReturn({deposits, finalDate, finalValue}) {
   if (!Array.isArray(deposits) || !deposits.length) throw new Error('حداقل یک واریز اضافه کن.');
   if (!Number.isFinite(finalDate)) throw new Error('تاریخ ارزش‌گذاری معتبر نیست.');
   if (!Number.isFinite(finalValue) || finalValue < 0) throw new Error('ارزش نهایی باید صفر یا بیشتر باشد.');
   if (finalValue > Number.MAX_SAFE_INTEGER) throw new Error('ارزش نهایی برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-  let total = 0, earliest = finalDate, sameDay = 0;
+  let total = 0, withdrawn = 0, earliest = finalDate, sameDay = 0, depositYears = 0;
   const flows = deposits.map(deposit => {
-    if (!Number.isFinite(deposit.amount) || deposit.amount <= 0) throw new Error('مبلغ همهٔ واریزها باید بیشتر از صفر باشد.');
-    if (!Number.isFinite(deposit.date)) throw new Error('تاریخ یکی از واریزها معتبر نیست.');
-    if (deposit.date > finalDate) throw new Error('تاریخ واریز نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.');
-    total += deposit.amount;
-    earliest = Math.min(earliest, deposit.date);
-    if (deposit.date === finalDate) sameDay += deposit.amount;
-    return {amount:deposit.amount, years:(finalDate - deposit.date) / DAY / 365};
+    const out = deposit.withdrawal === true;
+    if (!Number.isFinite(deposit.amount) || deposit.amount <= 0) throw new Error(out ? 'مبلغ همهٔ برداشت‌ها باید بیشتر از صفر باشد.' : 'مبلغ همهٔ واریزها باید بیشتر از صفر باشد.');
+    if (!Number.isFinite(deposit.date)) throw new Error(out ? 'تاریخ یکی از برداشت‌ها معتبر نیست.' : 'تاریخ یکی از واریزها معتبر نیست.');
+    if (deposit.date > finalDate) throw new Error(out ? 'تاریخ برداشت نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.' : 'تاریخ واریز نمی‌تواند بعد از تاریخ ارزش‌گذاری باشد.');
+    const years = (finalDate - deposit.date) / DAY / 365;
+    if (out) withdrawn += deposit.amount;
+    else { total += deposit.amount; depositYears += deposit.amount * years; earliest = Math.min(earliest, deposit.date); }
+    if (deposit.date === finalDate) sameDay += out ? -deposit.amount : deposit.amount;
+    return {amount:out ? -deposit.amount : deposit.amount, date:deposit.date, years};
   });
-  if (!Number.isFinite(total) || total > Number.MAX_SAFE_INTEGER) throw new Error('مجموع واریزها بیش از محدودهٔ محاسبه است.');
+  if (!total) throw new Error('حداقل یک واریز اضافه کن.');
+  if (!Number.isFinite(total + withdrawn) || total > Number.MAX_SAFE_INTEGER || withdrawn > Number.MAX_SAFE_INTEGER) throw new Error('مجموع مبلغ‌ها بیش از محدودهٔ محاسبه است.');
+  if (flows.some(flow => flow.amount < 0 && flow.date < earliest)) throw new Error('قبل از اولین واریز نمی‌شود برداشت کرد؛ تاریخ برداشت‌ها را بررسی کن.');
   if (earliest === finalDate) throw new Error('برای بازده سالانه، حداقل یک واریز باید قبل از تاریخ ارزش‌گذاری باشد.');
   if (sameDay > 0 && finalValue <= sameDay) throw new Error('با این ارزش نهایی و واریزِ روز آخر، بازده سالانهٔ قابل محاسبه‌ای وجود ندارد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
+  // Normalised so the search works the same for small and large amounts.
+  const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
+  const target = finalValue / total;
   let annualRate;
-  if (finalValue === 0) annualRate = -1;
-  else {
-    const balance = q => flows.reduce((sum, flow) => sum + flow.amount / total * Math.exp(q * flow.years), 0);
-    const target = finalValue / total;
+  if (!withdrawn && finalValue === 0) annualRate = -1;
+  else if (!withdrawn) {
     let low = -1, high = 1;
     while (balance(low) > target && low > -1024) low *= 2;
     while (balance(high) < target && high < 1024) high *= 2;
@@ -48,7 +56,71 @@ export function investmentReturn({deposits, finalDate, finalValue}) {
       if (balance(middle) > target) high = middle; else low = middle;
     }
     annualRate = Math.expm1((low + high) / 2);
-    if (!Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  } else {
+    // Scan log(1+r) from about -1100 to +1100, densest near zero, and bisect
+    // every sign change of balance − target.
+    const gap = q => balance(q) - target;
+    const roots = [];
+    let previousQ, previousGap;
+    for (let i = 0; i <= 4000; i++) {
+      const u = -7 + 14 * i / 4000;
+      const q = Math.sign(u) * Math.expm1(Math.abs(u));
+      const value = gap(q);
+      if (Number.isNaN(value)) continue;
+      if (previousGap !== undefined && ((previousGap < 0 && value >= 0) || (previousGap > 0 && value <= 0))) {
+        let low = previousQ, high = q;
+        const rising = previousGap < 0;
+        for (let j = 0; j < 200; j++) {
+          const middle = (low + high) / 2;
+          if ((gap(middle) < 0) === rising) low = middle; else high = middle;
+        }
+        roots.push((low + high) / 2);
+      }
+      previousQ = q; previousGap = value;
+    }
+    if (!roots.length) throw new Error('با این واریزها، برداشت‌ها و ارزش نهایی، بازده سالانهٔ قابل محاسبه‌ای پیدا نشد؛ تاریخ‌ها و مبلغ‌ها را بررسی کن.');
+    if (roots.length > 1) throw new Error('با این واریزها و برداشت‌ها بیش از یک نرخ بازده سالانه با عددها جور درمی‌آید، پس بازده سالانهٔ یکتایی وجود ندارد. سود یا زیان کل این دوره '+Math.round(finalValue + withdrawn - total).toLocaleString('fa-IR')+' تومان است.');
+    annualRate = Math.expm1(roots[0]);
   }
-  return {annualRate, total, profit:finalValue - total, totalReturn:finalValue / total - 1, days:Math.round((finalDate - earliest) / DAY)};
+  if (!Number.isFinite(annualRate * 100)) throw new Error('بازده سالانه بسیار بزرگ است؛ تاریخ‌ها را بررسی کن.');
+  // Amount-weighted average time the deposited money was invested, in days.
+  const weightedDays = depositYears / total * 365;
+  const profit = finalValue + withdrawn - total;
+  return {annualRate, total, withdrawn, profit, totalReturn:profit / total, days:Math.round((finalDate - earliest) / DAY), weightedDays};
+}
+
+// Worked breakdown for the result card: each deposit grown at the solved rate,
+// plus a few trial rates showing how the search narrows onto it.
+export function investmentSteps({deposits, finalDate, finalValue, annualRate, referenceRate}) {
+  const grow = (rate, years) => rate === -1 ? (years === 0 ? 1 : 0) : Math.exp(years * Math.log1p(rate));
+  // Withdrawals carry a negative amount: money taken out stops growing.
+  const rows = deposits.map(deposit => {
+    const days = Math.round((finalDate - deposit.date) / DAY);
+    const factor = grow(annualRate, days / 365);
+    const amount = deposit.withdrawal === true ? -deposit.amount : deposit.amount;
+    return {date:deposit.date, amount, withdrawal:amount < 0, days, factor, value:amount * factor};
+  }).sort((a, b) => a.date - b.date);
+  const valueAt = rate => rows.reduce((sum, row) => sum + row.amount * grow(rate, row.days / 365), 0);
+  const size = Math.abs(annualRate);
+  const step = size < .2 ? .05 : size < 1 ? .1 : size < 5 ? .5 : Math.pow(10, Math.floor(Math.log10(size)));
+  const near = rate => Math.abs(rate - annualRate) < 1e-9;
+  let below = Math.floor(annualRate / step) * step, above = Math.ceil(annualRate / step) * step;
+  if (near(below)) below -= step;
+  if (near(above)) above += step;
+  const candidates = annualRate > -1 ? [0, below, above] : [0];
+  const trials = [...new Set(candidates.map(rate => Math.round(rate * 1e6) / 1e6))]
+    .filter(rate => rate > -1 && !near(rate))
+    .map(rate => ({rate, value:valueAt(rate)}));
+  trials.push({rate:annualRate, value:valueAt(annualRate), solution:true});
+  trials.sort((a, b) => a.rate - b.rate);
+  // With deposits only, value rises with the rate, so a low value means the rate
+  // must go up. Withdrawals break that, so only say whether it is below or above.
+  const monotonic = rows.every(row => !row.withdrawal);
+  for (const trial of trials) if (!trial.solution) trial.direction = monotonic ? (trial.value < finalValue ? 'higher' : 'lower') : (trial.value < finalValue ? 'below' : 'above');
+  const depositRows = rows.filter(row => !row.withdrawal);
+  const total = depositRows.reduce((sum, row) => sum + row.amount, 0);
+  const days = depositRows.length ? depositRows[0].days : 0;
+  const weightedDays = depositRows.reduce((sum, row) => sum + row.amount * row.days, 0) / total;
+  const referenceValue = Number.isFinite(referenceRate) ? valueAt(referenceRate) : undefined;
+  return {rows, trials, weightedDays, days, referenceValue};
 }
