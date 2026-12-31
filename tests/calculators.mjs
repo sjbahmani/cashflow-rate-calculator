@@ -67,3 +67,72 @@ for (const change of [{kind:'loan'},{storeValue:-1},{storeValue:NaN},{storeValue
   assert.ok(calc.installment({...seller,...change}).error);
 }
 console.log('Passed: monthly seller charges use the chosen fixed base and the effective rate follows the payment schedule.');
+
+function near(actual, expected) {
+  const tolerance = Math.max(0.0001, Math.abs(expected) * 1e-11);
+  assert.ok(Math.abs(actual - expected) < tolerance, actual + ' vs ' + expected);
+}
+// Independent present value of the remaining payments, including very
+// small rates and long terms. No per-installment rounding in the ledger.
+function checkSchedule(input) {
+  const {amount, n, grace, rateAnn, loanType, graceType} = input;
+  const monthlyRate = rateAnn / 1200;
+  const flat = loanType === 'on-principal';
+  const result = calc.loan(input);
+  assert.equal(result.error, undefined);
+  const rows = calc.loanSchedule(input, result);
+  assert.equal(rows.length, n);
+  const opening = graceType === 'interest-only' ? amount : flat
+    ? amount * (1 + monthlyRate * grace)
+    : amount * Math.exp(grace * Math.log1p(monthlyRate));
+  let previous = amount;
+  for (let i = 0; i < n; i++) {
+    const row = rows[i];
+    assert.equal(row.month, i + 1);
+    assert.ok(Object.values(row).every(Number.isFinite));
+    assert.equal(row.payment, i < grace ? result.gracePmt : result.payment);
+    assert.equal(row.principal, row.payment - row.interest);
+    assert.ok(row.balance >= 0);
+    near(row.interest, (flat ? (i < grace ? amount : opening) : previous) * monthlyRate);
+    near(row.balance + row.principal, previous);
+    if (i < grace) {
+      if (graceType === 'interest-only') {
+        assert.equal(row.principal, 0);
+        assert.equal(row.balance, amount);
+      } else {
+        assert.equal(row.payment, 0);
+        assert.equal(row.principal, 0 - row.interest);
+      }
+    } else {
+      assert.ok(row.principal >= 0);
+      const left = n - row.month;
+      const balance = !monthlyRate || flat ? opening * left / (n - grace)
+        : result.payment * -Math.expm1(-left * Math.log1p(monthlyRate)) / monthlyRate;
+      near(row.balance, balance);
+    }
+    previous = row.balance;
+  }
+  assert.equal(previous, 0);
+  near(rows.reduce((sum,row) => sum + row.payment, 0), result.totalPaid);
+  near(rows.reduce((sum,row) => sum + row.interest, 0), result.extra);
+  // For extreme accumulated debt the net principal can be smaller than
+  // one ULP of the gross payments. Check each phase independently.
+  near(rows.slice(grace).reduce((sum,row) => sum + row.principal, 0), opening);
+  if (opening < amount * 1000) near(rows.reduce((sum,row) => sum + row.principal, 0), amount);
+}
+for (const loanType of ['on-principal','on-balance']) {
+  for (const graceType of ['interest-only','accumulate']) {
+    for (const [n,grace,rateAnn] of [
+      [1,0,0], [1,0,23], [24,3,18], [24,3,0], [60,0,23], [360,0,300],
+      [360,12,300], [360,359,300], [360,12,0.0000001], [360,0,1e-14]
+    ]) checkSchedule({amount:500000000, n, grace, rateAnn, loanType, graceType});
+  }
+}
+const tiny = {...sixMonthInput, amount:500000000, rateAnn:0.0000001, n:360};
+near(calc.loan(tiny).extra, 7.52083333);
+assert.ok(Math.abs(calc.loan({...tiny, grace:12}).ear - tiny.rateAnn) < 1e-11);
+assert.ok(calc.loan({...sixMonthInput, amount:Number.MAX_VALUE}).error);
+assert.deepEqual(calc.loanSchedule(sixMonthInput, {error:'invalid'}), []);
+assert.deepEqual(calc.loanSchedule(sixMonthInput, {...sixMonthLoan,payment:Infinity}), []);
+assert.deepEqual(calc.loanSchedule({...sixMonthInput, rateAnn:NaN},sixMonthLoan), []);
+console.log('Passed: amortization and grace interest for both loan methods, zero/tiny rates, long high-rate loans and nonfinite inputs.');

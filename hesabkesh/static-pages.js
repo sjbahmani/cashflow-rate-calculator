@@ -1,5 +1,5 @@
 // Landing-page navigation for a plain static server. Production uses og.js.
-import pages from './pages.js?v=cb45436c1d';
+import pages from './pages.js?v=a27e90ad61';
 
 export default function prepareStaticPages() {
   if (document.body.dataset.rendered === 'server') return;

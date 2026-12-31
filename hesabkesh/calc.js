@@ -130,7 +130,7 @@ function solveAnnualEffectiveWithGrace(pv, gracePmt, graceN, payment, repayN) {
     npv -= pv;
     const r2 = r - npv / dnpv;
     if (Math.abs(r2 - r) < 1e-10) { r = r2; break; }
-    r = Math.max(r2, 1e-6);
+    r = Math.max(r2, 0);
   }
   return aprFromMonthly(r);
 }
@@ -329,13 +329,27 @@ function loan(inp) {
       }
     }
     const repayMonths = n - grace;
-    payment    = effectivePrincipal * rMonthly * Math.pow(1+rMonthly, repayMonths)
-                 / (Math.pow(1+rMonthly, repayMonths) - 1);
+    if (rMonthly < 0.00001) {
+      // Avoid subtracting nearly equal powers at tiny rates. Discount
+      // successive unit payments back to the start of repayment instead.
+      let factor = 0;
+      const discount = rMonthly / (1 + rMonthly);
+      for (let i = 0; i < repayMonths; i++) {
+        factor += 1 - (factor + 1) * discount;
+      }
+      payment = effectivePrincipal / factor;
+    } else {
+      payment = effectivePrincipal * rMonthly * Math.pow(1+rMonthly, repayMonths)
+                / (Math.pow(1+rMonthly, repayMonths) - 1);
+    }
     totalPaid  = graceTotalPaid + payment * repayMonths;
     extra      = totalPaid - amount;
     ear        = solveAnnualEffectiveWithGrace(amount, gracePmt, grace, payment, repayMonths);
   }
 
+  if (!isFinite(payment) || !isFinite(totalPaid) || !isFinite(ear)) {
+    return { error: 'نتیجه از محدودهٔ محاسبه بزرگ‌تر است. مبلغ یا مدت وام را کمتر کنید.' };
+  }
   const methodLabel = inp.loanType === 'on-principal' ? 'روش سود روی اصل وام' : 'روش سود روی مانده بدهی';
   return {
     payment: payment,
@@ -345,6 +359,44 @@ function loan(inp) {
     extra: extra,
     summaryLead: `با ${methodLabel}، نرخ اسمی سالانهٔ <strong>${fmtPct(rateAnn)}</strong> به هزینه واقعی <strong>${fmtPct(ear)}</strong> می‌رسد. اضافه‌پرداخت کل شما <strong>${fmt(extra)}</strong> است.`
   };
+}
+
+// Rows are unrounded. Interest accrues even in months with no payment,
+// so negative principal during grace is the increase in the debt.
+function loanSchedule(input, result) {
+  if (!input || !result || result.error || !isFinite(result.payment) ||
+      !isFinite(result.gracePmt) || !isFinite(result.totalPaid)) return [];
+  const n = input.n, grace = input.grace;
+  const rate = input.rateAnn / 100 / 12;
+  if (n < 1 || n > 360 || Math.floor(n) !== n || grace < 0 || grace >= n ||
+      Math.floor(grace) !== grace || !isFinite(input.amount) || input.amount <= 0 ||
+      !isFinite(rate) || rate < 0 || rate > 0.25) return [];
+  const flat = input.loanType === 'on-principal';
+  const rows = new Array(n);
+  let debt = input.amount;
+  for (let month = 1; month <= grace; month++) {
+    const payment = result.gracePmt;
+    const interest = (flat ? input.amount : debt) * rate;
+    const principal = payment - interest;
+    debt -= principal;
+    if (!isFinite(debt)) return [];
+    rows[month - 1] = { month, payment, interest, principal, balance: debt };
+  }
+
+  // Work backwards from payoff. Rounding a tiny first principal payment
+  // forwards would compound the error over a long, high-rate loan.
+  const payment = result.payment;
+  let balance = 0;
+  for (let month = n; month > grace; month--) {
+    // On a reducing balance, opening debt is (closing debt + payment)/(1+r).
+    // At very long terms the interest can round up to the entire payment.
+    const interest = flat ? debt * rate : Math.min(payment, (balance + payment) / (1 + rate) * rate);
+    const principal = payment - interest;
+    rows[month - 1] = { month, payment, interest, principal, balance };
+    balance += principal;
+    if (!isFinite(balance)) return [];
+  }
+  return rows;
 }
 
 // Ten-year example, not a universal bank schedule. Each year's first
@@ -365,6 +417,7 @@ function marriageSchedule(amount) {
 }
 
 export default {
+  loanSchedule,
   marriageSchedule,
   COMPARISON_BENCHMARK,
   benchmarkProfile,

@@ -426,7 +426,8 @@ function resetLoanForm() {
   ['loan-amount', 'loan-n', 'loan-grace']
     .forEach(id => { document.getElementById(id).value = ''; });
   setLoanRateFromAnnual('', 'annual');
-  setLoanType('on-principal');
+  const preset = new URLSearchParams(document.body.dataset.preset || '');
+  setLoanType(preset.get('type'));
   document.getElementById('loan-grace-type').value = 'accumulate';
   const panel = document.getElementById('grace-panel');
   if (panel.classList.contains('open')) toggleGrace();
@@ -730,6 +731,46 @@ function calcInstallment() {
 }
 
 // ── Panel 2: Bank Loan ───────────────────────────────────────────────────
+// Render only when the user expands the table. A shared receipt can span 360 months.
+function prepareLoanSchedule(input, result) {
+  const panel = document.getElementById('loan-schedule');
+  const body = document.getElementById('loan-schedule-body');
+  body.replaceChildren();
+  panel.open = false;
+  panel.hidden = false;
+  const method = input.loanType === 'on-balance' ? 'ماندهٔ بدهی' : 'اصل وام';
+  const deferred = input.grace > 0 && input.graceType === 'accumulate' && input.rateAnn > 0;
+  document.getElementById('loan-schedule-note').textContent =
+    'مبنای سود، ' + method + ' است. ' +
+    (deferred ? 'در دورهٔ تنفس سود به بدهی اضافه می‌شود. عدد منفی در ستون کاهش بدهی، افزایش بدهی را نشان می‌دهد.' :
+      'کاهش بدهی برابر با مبلغ پرداختی منهای سود همان ماه است.');
+  panel.ontoggle = () => {
+    if (!panel.open || body.childElementCount) return;
+    const schedule = calc.loanSchedule(input, result);
+    if (!schedule.length) {
+      document.getElementById('loan-schedule-note').textContent = 'نمایش جدول با این اعداد امکان‌پذیر نیست.';
+      return;
+    }
+    const money = new Intl.NumberFormat('fa-IR', {maximumFractionDigits:0});
+    const rows = document.createDocumentFragment();
+    for (const month of schedule) {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = toPersian(month.month);
+      row.append(heading);
+      for (const key of ['payment', 'interest', 'principal', 'balance']) {
+        const cell = document.createElement('td');
+        cell.textContent = money.format(Math.round(month[key]) || 0);
+        row.append(cell);
+      }
+      rows.append(row);
+    }
+    body.append(rows);
+    panel.querySelector('.loan-schedule-scroll').scrollTop = 0;
+  };
+}
+
 function calcLoan() {
   resetLoanResult();
   clearFormError('loan-error');
@@ -741,7 +782,8 @@ function calcLoan() {
   const loanType   = document.getElementById('loan-type').value;
   const graceType  = document.getElementById('loan-grace-type').value;
   const n          = v('loan-n');
-  const res = calc.loan({ amount, rateAnn, n, loanType, grace, graceType, ratePeriod: loanRatePeriod });
+  const input = { amount, rateAnn, n, loanType, grace, graceType, ratePeriod: loanRatePeriod };
+  const res = calc.loan(input);
   if (res.error) {
     showFormError('loan-error', res.error);
     return;
@@ -775,6 +817,7 @@ function calcLoan() {
   document.getElementById('loan-r-extra').textContent   = fmt(extra);
   document.getElementById('loan-r-monthly').textContent = fmtPct(monthlyFromAnnualEffective(ear));
   document.getElementById('loan-r-apr').textContent     = fmtPct(ear);
+  prepareLoanSchedule(input, res);
   renderSummary('loan', ear, summaryLead);
   document.getElementById('loan-verdict').innerHTML     = verdictText(ear);
   document.getElementById('loan-result').classList.add('show');

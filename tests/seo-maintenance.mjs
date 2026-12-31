@@ -91,3 +91,20 @@ for (const [method, payment, extra, rate] of [
 }
 console.log('Passed: canonical article links on every page, actual content-based asset versions, module syntax, and independently checked guide examples.');
 console.log('Calculator template payload: '+Buffer.byteLength(template)+' bytes ('+gzipSync(template).length+' bytes gzip).');
+
+// Validate the amounts printed in the fully rendered term comparison even
+// before the browser script runs. Keep the clean route on the same method.
+const loanPage = pages['/bank-loan'];
+const example = new URLSearchParams(loanPage.preset);
+assert.equal(example.get('type'),'on-balance');
+assert.equal(example.get('amount'),'100000000');
+assert.equal(example.get('rate'),'23');
+const termTable = loanPage.body.match(/<table class="guide-table loan-term-table">([\s\S]*?)<\/table>/)[1];
+const terms = [...termTable.matchAll(/<th scope="row">([۰-۹]+) ماه<\/th>(.*?)<\/tr>/g)];
+assert.deepEqual(terms.map(m=>calc.parseNumberInput(m[1])),[12,24,36,48,60]);
+for (const [,months,cells] of terms) {
+  const values = [...cells.matchAll(/<td>([^<]+)<\/td>/g)].map(m=>calc.parseNumberInput(m[1]));
+  const result = calc.loan({amount:100000000,rateAnn:23,loanType:'on-balance',n:calc.parseNumberInput(months),grace:0});
+  assert.deepEqual(values,[result.payment,result.extra,result.totalPaid].map(Math.round));
+}
+console.log('Passed: loan term comparison matches monthly payments, interest and total repayment.');

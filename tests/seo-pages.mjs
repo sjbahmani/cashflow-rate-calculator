@@ -50,6 +50,15 @@ for (const [path, landing] of Object.entries(pages)) {
     assert.match(html, /id="inst-presets-purchase" style="display:none"/);
     assert.doesNotMatch(html, /id="inst-presets-loan"[^>]*display:none/);
   }
+  if (path === '/bank-loan') {
+    assert.match(html, /<title>محاسبه سود وام/);
+    assert.match(html, /<h1 id="hero-heading">محاسبه سود وام/);
+    assert.match(home, /<a href="\/bank-loan">محاسبه سود وام<\/a>/);
+    assert.ok(html.includes('id="loan-type-balance" aria-pressed="true"'));
+    assert.ok(html.includes('id="loan-type" value="on-balance"'));
+    assert.ok(html.includes('id="loan-schedule-body"'));
+    assert.ok(render(path, { tab:'loan', amount:'100', type:'on-principal' }).includes('id="loan-type" value="on-principal"'));
+  }
   if (preset.has('grace')) {
     assert.ok(html.includes('class="grace-panel open"'));
     assert.match(html, /id="loan-grace"[^>]*value="۳"/);

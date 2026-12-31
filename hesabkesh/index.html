@@ -133,7 +133,7 @@
   })();
 </script>
 <link rel="stylesheet" href="./base.css?v=47b2c80b6a">
-<link rel="stylesheet" href="./warm.css?v=896d7ce76b">
+<link rel="stylesheet" href="./warm.css?v=d4884bf5d8">
 </head>
 <body>
 <a class="skip-link" href="#main-content">پرش به محتوای اصلی</a>
@@ -363,7 +363,7 @@
   <!-- ===== PANEL 2: Bank Loan ===== -->
   <div id="panel-loan" class="panel calculator-panel">
     <div class="card form-card"><div class="form-heading"><h2>شرایط وام</h2><span>همهٔ مبلغ‌ها به تومان</span></div>
-      <p class="choice-help">اطلاعاتی را که از وام داری وارد کن؛ مبلغ قسط و هزینهٔ واقعی را حساب می‌کنیم.</p>
+      <p class="choice-help">فرض محاسبهٔ سود را مطابق قرارداد انتخاب کن. سود روی اصل وام و سود روی ماندهٔ بدهی نتیجه‌های متفاوتی دارند.</p>
       <details class="example-picker"><summary>یک مثال آماده را امتحان کن</summary>
       <div class="presets" aria-label="نمونه‌های آماده وام">
         <button class="preset-btn" type="button" onclick="loadLoanPreset(150000000, 18, 24, 'on-principal')">
@@ -444,14 +444,14 @@
         </div>
       </div>
       <div class="form-error" id="loan-error" role="alert"></div>
-      <button class="btn" onclick="calcLoan()">واقعی حساب کن</button>
+      <button class="btn" onclick="calcLoan()">محاسبه سود و اقساط وام</button>
       <button class="reset-btn" type="button" onclick="resetLoanForm()">پاک کردن فرم و شروع از اول</button>
     </div>
 
     <div class="receipt-column">
     <div class="result-placeholder" id="loan-placeholder">
       <strong>نتیجه اینجا نمایش داده می‌شود.</strong><br>
-      حساب کش اول برچسب گرانی می‌دهد، بعد عددها را نشان می‌دهد: مجموع پرداخت، اضافه‌پرداخت، نرخ ماهانه و نرخ مؤثر سالانه.
+      بعد از محاسبه، مبلغ هر قسط، سود کل وام و ماندهٔ بدهی را ماه‌به‌ماه ببین.
     </div>
 
     <div class="result-card" id="loan-result">
@@ -466,9 +466,20 @@
       <div class="result-row" id="loan-r-grace-payment-row" style="display:none"><span class="label">پرداخت در دوره تنفس</span><span class="value" id="loan-r-grace-payment">—</span></div>
       <div class="result-row"><span class="label">مبلغ هر قسط (پس از تنفس)</span><span class="value" id="loan-r-payment">—</span></div>
       <div class="result-row"><span class="label">مجموع پرداخت</span><span class="value" id="loan-r-total">—</span></div>
-      <div class="result-row"><span class="label">مبلغ اضافه‌پرداخت (سود)</span><span class="value big" id="loan-r-extra">—</span></div>
+      <div class="result-row"><span class="label">سود کل وام</span><span class="value big" id="loan-r-extra">—</span></div>
       <div class="result-row"><span class="label">نرخ بهره ماهانه</span><span class="value apr" id="loan-r-monthly">—</span></div>
       <div class="result-row"><span class="label"><a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ سود مؤثر سالانه</a></span><span class="value apr" id="loan-r-apr">—</span></div>
+      <details id="loan-schedule" hidden>
+        <summary>جدول بازپرداخت وام</summary>
+        <p id="loan-schedule-note"></p>
+        <div class="loan-schedule-scroll" tabindex="0" role="region" aria-label="جدول اقساط ماهانه">
+          <table aria-describedby="loan-schedule-note">
+            <caption>مبالغ به تومان، گرد شده به نزدیک‌ترین تومان</caption>
+            <thead><tr><th scope="col">ماه</th><th scope="col">پرداخت</th><th scope="col">سود ماه</th><th scope="col">کاهش بدهی</th><th scope="col">ماندهٔ بدهی</th></tr></thead>
+            <tbody id="loan-schedule-body"></tbody>
+          </table>
+        </div>
+      </details>
       <div class="verdict" id="loan-verdict"></div>
     </div>
 
@@ -1061,7 +1072,7 @@
   <div class="seo-content">
     <section id="calculator-guide" class="calculator-guide" aria-labelledby="seo-title">
       <h2 id="seo-title">برای محاسبه سود وام یا خرید قسطی از کجا شروع کنم؟</h2>
-      <p>اگر بانک نرخ سود و مدت بازپرداخت را اعلام کرده، از <a href="/bank-loan">محاسبه اقساط وام بانکی</a> شروع کن. اگر مبلغ قسط مشخص است و می‌خواهی اثر کارمزد یا خرید امتیاز را بسنجی، <a href="/loan-installments">محاسبه سود واقعی وام از روی اقساط</a> را ببین. برای قسط اول و کارمزد سالانه هم <a href="/marriage-loan">جدول نمونهٔ وام ازدواج</a> را باز کن.</p>
+      <p>اگر بانک نرخ سود و مدت بازپرداخت را اعلام کرده، از <a href="/bank-loan">محاسبه سود وام</a> شروع کن. اگر مبلغ قسط مشخص است و می‌خواهی اثر کارمزد یا خرید امتیاز را بسنجی، <a href="/loan-installments">محاسبه سود واقعی وام از روی اقساط</a> را ببین. برای قسط اول و کارمزد سالانه هم <a href="/marriage-loan">جدول نمونهٔ وام ازدواج</a> را باز کن.</p>
       <p>برای مقایسهٔ نقدی و قسطی، <a href="/phone-installments">محاسبه‌گر اقساط گوشی</a> تفاوت سود روی کل قیمت و مبلغ باقی‌مانده را نشان می‌دهد. برای کالاهای دیگر هم می‌توانی <a href="/installment-purchase">سود خرید اقساطی با پیش‌پرداخت</a> را حساب کنی.</p>
       <p>اگر برای خرید پس‌انداز می‌کنی، با <a href="/compound-interest">ماشین حساب سود مرکب</a> اثر واریز ماهانه را ببین. برای محاسبهٔ <a href="/investment-return">بازده سرمایه‌گذاری با چند واریز و برداشت</a> تاریخ واقعی هر تراکنش را وارد کن.</p>
     </section><!-- /calculator-guide -->
@@ -1138,7 +1149,7 @@
   <nav class="calculator-directory" aria-labelledby="calculator-directory-title">
     <h2 id="calculator-directory-title">محاسبه‌گرهای حساب کش</h2>
     <ul class="page-links">
-      <li><a href="/bank-loan">محاسبه اقساط وام بانکی</a></li>
+      <li><a href="/bank-loan">محاسبه سود وام و اقساط بانکی</a></li>
       <li><a href="/loan-installments">محاسبه سود واقعی وام از روی مبلغ قسط</a></li>
       <li><a href="/installment-purchase">محاسبه سود خرید اقساطی با پیش‌پرداخت</a></li>
       <li><a href="/loan-grace-period">محاسبه اقساط وام با دوره تنفس</a></li>
@@ -1168,6 +1179,6 @@
 
 </div><!-- /container -->
 
-<script defer src="./browser.js?v=fac462cf68"></script>
+<script defer src="./browser.js?v=a75752e1d3"></script>
 </body>
 </html>

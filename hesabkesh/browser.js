@@ -136,7 +136,7 @@ function solveAnnualEffectiveWithGrace(pv, gracePmt, graceN, payment, repayN) {
     npv -= pv;
     const r2 = r - npv / dnpv;
     if (Math.abs(r2 - r) < 1e-10) { r = r2; break; }
-    r = Math.max(r2, 1e-6);
+    r = Math.max(r2, 0);
   }
   return aprFromMonthly(r);
 }
@@ -335,13 +335,27 @@ function loan(inp) {
       }
     }
     const repayMonths = n - grace;
-    payment    = effectivePrincipal * rMonthly * Math.pow(1+rMonthly, repayMonths)
-                 / (Math.pow(1+rMonthly, repayMonths) - 1);
+    if (rMonthly < 0.00001) {
+      // Avoid subtracting nearly equal powers at tiny rates. Discount
+      // successive unit payments back to the start of repayment instead.
+      let factor = 0;
+      const discount = rMonthly / (1 + rMonthly);
+      for (let i = 0; i < repayMonths; i++) {
+        factor += 1 - (factor + 1) * discount;
+      }
+      payment = effectivePrincipal / factor;
+    } else {
+      payment = effectivePrincipal * rMonthly * Math.pow(1+rMonthly, repayMonths)
+                / (Math.pow(1+rMonthly, repayMonths) - 1);
+    }
     totalPaid  = graceTotalPaid + payment * repayMonths;
     extra      = totalPaid - amount;
     ear        = solveAnnualEffectiveWithGrace(amount, gracePmt, grace, payment, repayMonths);
   }
 
+  if (!isFinite(payment) || !isFinite(totalPaid) || !isFinite(ear)) {
+    return { error: 'نتیجه از محدودهٔ محاسبه بزرگ‌تر است. مبلغ یا مدت وام را کمتر کنید.' };
+  }
   const methodLabel = inp.loanType === 'on-principal' ? 'روش سود روی اصل وام' : 'روش سود روی مانده بدهی';
   return {
     payment: payment,
@@ -351,6 +365,44 @@ function loan(inp) {
     extra: extra,
     summaryLead: `با ${methodLabel}، نرخ اسمی سالانهٔ <strong>${fmtPct(rateAnn)}</strong> به هزینه واقعی <strong>${fmtPct(ear)}</strong> می‌رسد. اضافه‌پرداخت کل شما <strong>${fmt(extra)}</strong> است.`
   };
+}
+
+// Rows are unrounded. Interest accrues even in months with no payment,
+// so negative principal during grace is the increase in the debt.
+function loanSchedule(input, result) {
+  if (!input || !result || result.error || !isFinite(result.payment) ||
+      !isFinite(result.gracePmt) || !isFinite(result.totalPaid)) return [];
+  const n = input.n, grace = input.grace;
+  const rate = input.rateAnn / 100 / 12;
+  if (n < 1 || n > 360 || Math.floor(n) !== n || grace < 0 || grace >= n ||
+      Math.floor(grace) !== grace || !isFinite(input.amount) || input.amount <= 0 ||
+      !isFinite(rate) || rate < 0 || rate > 0.25) return [];
+  const flat = input.loanType === 'on-principal';
+  const rows = new Array(n);
+  let debt = input.amount;
+  for (let month = 1; month <= grace; month++) {
+    const payment = result.gracePmt;
+    const interest = (flat ? input.amount : debt) * rate;
+    const principal = payment - interest;
+    debt -= principal;
+    if (!isFinite(debt)) return [];
+    rows[month - 1] = { month, payment, interest, principal, balance: debt };
+  }
+
+  // Work backwards from payoff. Rounding a tiny first principal payment
+  // forwards would compound the error over a long, high-rate loan.
+  const payment = result.payment;
+  let balance = 0;
+  for (let month = n; month > grace; month--) {
+    // On a reducing balance, opening debt is (closing debt + payment)/(1+r).
+    // At very long terms the interest can round up to the entire payment.
+    const interest = flat ? debt * rate : Math.min(payment, (balance + payment) / (1 + rate) * rate);
+    const principal = payment - interest;
+    rows[month - 1] = { month, payment, interest, principal, balance };
+    balance += principal;
+    if (!isFinite(balance)) return [];
+  }
+  return rows;
 }
 
 // Ten-year example, not a universal bank schedule. Each year's first
@@ -371,6 +423,7 @@ function marriageSchedule(amount) {
 }
 
 exports.default = {
+  loanSchedule,
   marriageSchedule,
   COMPARISON_BENCHMARK,
   benchmarkProfile,
@@ -534,22 +587,38 @@ exports.default = {
   },
 
   '/bank-loan': {
-    title: 'محاسبه اقساط وام بانکی و سود وام با نرخ ماهانه یا سالانه | حساب کش',
-    description: 'مبلغ قسط ماهانه، کل سود وام و جمع بازپرداخت را با نرخ بانکی و مدت وام حساب کن. دو روش سود روی اصل و ماندهٔ بدهی را با مثال وام ۵۰۰ میلیونی مقایسه کن.',
-    question: 'محاسبه اقساط وام بانکی',
-    answer: 'قسط ماهانه، مجموع سود و نرخ مؤثر سالانه',
-    intro: 'مبلغ وام، نرخ سود اعلامی و مدت بازپرداخت را وارد کن؛ حساب کش قسط ماهانه، کل اضافه‌پرداخت و نرخ مؤثر سالانه را محاسبه می‌کند.',
-    preset: 'tab=loan&amount=500000000&rate=23&term=60',
+    title: 'محاسبه سود وام و اقساط بانکی آنلاین | جدول بازپرداخت | حساب کش',
+    description: 'مبلغ وام، نرخ سود و مدت را وارد کن تا سود کل وام، مبلغ هر قسط و جمع بازپرداخت را ببینی. جدول ماهانه سهم سود، سهم اصل و ماندهٔ بدهی را جدا نشان می‌دهد.',
+    question: 'محاسبه سود وام و اقساط بانکی',
+    answer: 'سود کل وام، قسط ماهانه و جدول بازپرداخت',
+    intro: 'مبلغ وام به تومان، نرخ سود و تعداد ماه‌ها را وارد کن. اگر بانک مبلغ هر قسط را به تو گفته، «مبلغ هر قسط» را انتخاب کن تا نرخ مؤثر وام را پیدا کنی.',
+    preset: 'tab=loan&type=on-balance&amount=100000000&rate=23&term=36',
     body: `
-    <h2 id="seo-title">محاسبه قسط و سود وام بانکی</h2>
-    <p>
-      قسط وام به مبلغ وام، نرخ سود، مدت بازپرداخت و روش محاسبه سود بستگی دارد.
-      در روش «سود روی اصل وام» سود برای کل دوره روی مبلغ اولیه حساب می‌شود؛ در روش «سود روی مانده بدهی» سود فقط روی بدهی باقی‌مانده است.
-    </p>
-    <p>
-      به همین دلیل وامی با نرخ اعلامی ۲۳ درصد می‌تواند در عمل هزینه‌ای بسیار بالاتر داشته باشد.
-      حساب کش <a class="ear-article-link" href="/articles/effective-rate" onclick="openEffectiveRateArticle(); return false">نرخ مؤثر سالانه</a> را نشان می‌دهد تا بدانی وام واقعاً چقدر برایت تمام می‌شود. اگر وام دوره تنفس دارد، آن را هم در فرم بالا وارد کن.
-    </p>
+    <h2 id="seo-title">سود وام چطور حساب می‌شود؟</h2>
+    <p>برای حساب کردن مبلغ سود وام، قسط‌ها را از روی جدول بانک جمع کن و اصل وام را از آن کم کن. اگر قسط‌ها مساوی‌اند و کارمزد و پرداخت جداگانه نداری، همین فرمول کافی است.</p>
+    <p><strong>سود کل وام = (مبلغ هر قسط × تعداد قسط‌ها) − اصل وام</strong></p>
+    <p>برای نمونه، اگر ۱۰۰ میلیون تومان وام بگیری و ۱۲ قسط ۱۰ میلیونی بدهی، جمع بازپرداخت ۱۲۰ میلیون و سود کل ۲۰ میلیون تومان است. برای پیدا کردن درصد سود با در نظر گرفتن زمان پرداخت، از <a href="/loan-installments">محاسبه نرخ سود وام از روی مبلغ قسط</a> استفاده کن.</p>
+    <h3>سود وام ۱۰۰ میلیونی با نرخ ۲۳ درصد چقدر است؟</h3>
+    <p>در بازپرداخت ۳۶ ماهه با سود روی ماندهٔ بدهی، هر قسط حدود ۳٬۸۷۰٬۹۷۲ تومان است. در مجموع ۱۳۹٬۳۵۴٬۹۹۸ تومان پس می‌دهی که ۳۹٬۳۵۴٬۹۹۸ تومان آن سود وام است. نرخ اسمی سالانه در این مثال فرضی ۲۳٪ است و قسط اول را یک ماه بعد می‌پردازی.</p>
+    <table class="guide-table loan-term-table">
+      <caption>وام ۱۰۰ میلیون تومانی با اقساط مساوی، بدون کارمزد یا تنفس، به تومان</caption>
+      <thead><tr><th scope="col">مدت</th><th scope="col">هر قسط</th><th scope="col">سود کل</th><th scope="col">بازپرداخت</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">۱۲ ماه</th><td>۹٬۴۰۷٬۶۳۲</td><td>۱۲٬۸۹۱٬۵۸۶</td><td>۱۱۲٬۸۹۱٬۵۸۶</td></tr>
+        <tr><th scope="row">۲۴ ماه</th><td>۵٬۲۳۷٬۳۳۱</td><td>۲۵٬۶۹۵٬۹۳۴</td><td>۱۲۵٬۶۹۵٬۹۳۴</td></tr>
+        <tr><th scope="row">۳۶ ماه</th><td>۳٬۸۷۰٬۹۷۲</td><td>۳۹٬۳۵۴٬۹۹۸</td><td>۱۳۹٬۳۵۴٬۹۹۸</td></tr>
+        <tr><th scope="row">۴۸ ماه</th><td>۳٬۲۰۵٬۱۴۷</td><td>۵۳٬۸۴۷٬۰۶۳</td><td>۱۵۳٬۸۴۷٬۰۶۳</td></tr>
+        <tr><th scope="row">۶۰ ماه</th><td>۲٬۸۱۹٬۰۴۷</td><td>۶۹٬۱۴۲٬۸۲۷</td><td>۱۶۹٬۱۴۲٬۸۲۷</td></tr>
+      </tbody>
+    </table>
+    <p>مبلغ هر قسط برای نمایش به تومان گرد شده است. جمع بازپرداخت را با عدد گردنشده حساب کرده‌ایم. با افزایش مدت از ۳۶ به ۶۰ ماه، قسط ماهانه حدود یک میلیون تومان کمتر می‌شود، اما نزدیک ۳۰ میلیون تومان سود بیشتری می‌پردازی.</p>
+    <div class="guide-example-actions">
+      <button class="tool-example" type="button" onclick="switchTab('loan'); loadLoanPreset(100000000, 23, 36, 'on-balance')">محاسبه وام ۱۰۰ میلیونی در ۳۶ ماه</button>
+      <button class="tool-example" type="button" onclick="switchTab('loan'); loadLoanPreset(100000000, 23, 60, 'on-balance')">مقایسه با بازپرداخت ۶۰ ماهه</button>
+    </div>
+    <h3>از هر قسط چقدر بابت سود پرداخت می‌کنم؟</h3>
+    <p>در روش سود روی ماندهٔ بدهی، سود هر ماه از ضرب ماندهٔ اول ماه در نرخ ماهانه به دست می‌آید. در مثال ۳۶ ماهه، سود ماه اول تقریباً ۱٬۹۱۶٬۶۶۷ تومان است. از اولین قسط، حدود ۱٬۹۵۴٬۳۰۵ تومان هم از اصل بدهی کم می‌شود. در ماه‌های بعد سهم سود کمتر و سهم بازپرداخت اصل بیشتر می‌شود. بعد از محاسبه، «جدول بازپرداخت وام» را باز کن تا سهم هر ماه را ببینی.</p>
+    <p>در روش سود روی اصل وام، مبنای سود برای همهٔ قسط‌ها یکسان است. در هر دو روش، <a href="/articles/effective-rate" onclick="openArticlePermalink(event, this)">نرخ مؤثر سالانه</a> هزینهٔ وام را با توجه به زمان قسط‌ها نشان می‌دهد. روش را با قرارداد خودت تطبیق بده.</p>
     <h3>قسط وام ۵۰۰ میلیونی با سود ۲۳ درصد چقدر است؟</h3>
     <p>در این مثال نرخ اسمی سالانه ۲۳٪، مدت بازپرداخت ۶۰ ماه و زمان قسط اول یک ماه بعد است. کارمزد و دورهٔ تنفس نداریم. مبلغ قسط به روش محاسبه سود وام بانکی در قرارداد بستگی دارد.</p>
     <table class="guide-table">
@@ -602,7 +671,7 @@ exports.default = {
       <button class="tool-example" type="button" onclick="switchTab('loan'); loadLoanPreset(120000000, 18, 24, 'on-balance', 3, 'interest-only')">اجرای مثال پرداخت فقط سود</button>
     </div>
     <p>در این مثال، زمان و مبلغ پرداخت‌ها فرق می‌کند و نرخ مؤثر سالانه در هر دو حالت حدود ۱۹٫۶٪ است. برای مقایسهٔ وام، قسط بعد از تنفس، پرداخت‌های دوران تنفس و کل بازپرداخت را کنار هم ببینید.</p>
-    <p>برای وام بدون تنفس، از <a href="/bank-loan">محاسبه‌گر اقساط وام بانکی</a> استفاده کنید. اگر قرارداد مبلغ و زمان پرداخت‌ها را مشخص کرده، می‌توانید <a href="/loan-installments">سود واقعی وام را از روی اقساط</a> به دست آورید.</p>
+    <p>برای وام بدون تنفس، از <a href="/bank-loan">محاسبه سود وام و قسط ماهانه</a> استفاده کنید. اگر قرارداد مبلغ و زمان پرداخت‌ها را مشخص کرده، می‌توانید <a href="/loan-installments">سود واقعی وام را از روی اقساط</a> به دست آورید.</p>
 
 `
   },
@@ -1257,7 +1326,8 @@ function resetLoanForm() {
   ['loan-amount', 'loan-n', 'loan-grace']
     .forEach(id => { document.getElementById(id).value = ''; });
   setLoanRateFromAnnual('', 'annual');
-  setLoanType('on-principal');
+  const preset = new URLSearchParams(document.body.dataset.preset || '');
+  setLoanType(preset.get('type'));
   document.getElementById('loan-grace-type').value = 'accumulate';
   const panel = document.getElementById('grace-panel');
   if (panel.classList.contains('open')) toggleGrace();
@@ -1561,6 +1631,46 @@ function calcInstallment() {
 }
 
 // ── Panel 2: Bank Loan ───────────────────────────────────────────────────
+// Render only when the user expands the table. A shared receipt can span 360 months.
+function prepareLoanSchedule(input, result) {
+  const panel = document.getElementById('loan-schedule');
+  const body = document.getElementById('loan-schedule-body');
+  body.replaceChildren();
+  panel.open = false;
+  panel.hidden = false;
+  const method = input.loanType === 'on-balance' ? 'ماندهٔ بدهی' : 'اصل وام';
+  const deferred = input.grace > 0 && input.graceType === 'accumulate' && input.rateAnn > 0;
+  document.getElementById('loan-schedule-note').textContent =
+    'مبنای سود، ' + method + ' است. ' +
+    (deferred ? 'در دورهٔ تنفس سود به بدهی اضافه می‌شود. عدد منفی در ستون کاهش بدهی، افزایش بدهی را نشان می‌دهد.' :
+      'کاهش بدهی برابر با مبلغ پرداختی منهای سود همان ماه است.');
+  panel.ontoggle = () => {
+    if (!panel.open || body.childElementCount) return;
+    const schedule = calc.loanSchedule(input, result);
+    if (!schedule.length) {
+      document.getElementById('loan-schedule-note').textContent = 'نمایش جدول با این اعداد امکان‌پذیر نیست.';
+      return;
+    }
+    const money = new Intl.NumberFormat('fa-IR', {maximumFractionDigits:0});
+    const rows = document.createDocumentFragment();
+    for (const month of schedule) {
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = toPersian(month.month);
+      row.append(heading);
+      for (const key of ['payment', 'interest', 'principal', 'balance']) {
+        const cell = document.createElement('td');
+        cell.textContent = money.format(Math.round(month[key]) || 0);
+        row.append(cell);
+      }
+      rows.append(row);
+    }
+    body.append(rows);
+    panel.querySelector('.loan-schedule-scroll').scrollTop = 0;
+  };
+}
+
 function calcLoan() {
   resetLoanResult();
   clearFormError('loan-error');
@@ -1572,7 +1682,8 @@ function calcLoan() {
   const loanType   = document.getElementById('loan-type').value;
   const graceType  = document.getElementById('loan-grace-type').value;
   const n          = v('loan-n');
-  const res = calc.loan({ amount, rateAnn, n, loanType, grace, graceType, ratePeriod: loanRatePeriod });
+  const input = { amount, rateAnn, n, loanType, grace, graceType, ratePeriod: loanRatePeriod };
+  const res = calc.loan(input);
   if (res.error) {
     showFormError('loan-error', res.error);
     return;
@@ -1606,6 +1717,7 @@ function calcLoan() {
   document.getElementById('loan-r-extra').textContent   = fmt(extra);
   document.getElementById('loan-r-monthly').textContent = fmtPct(monthlyFromAnnualEffective(ear));
   document.getElementById('loan-r-apr').textContent     = fmtPct(ear);
+  prepareLoanSchedule(input, res);
   renderSummary('loan', ear, summaryLead);
   document.getElementById('loan-verdict').innerHTML     = verdictText(ear);
   document.getElementById('loan-result').classList.add('show');
