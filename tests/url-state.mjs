@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { formatPaymentLines } from '../hesabkesh/number-display.js';
+import calc from '../hesabkesh/calc.js';
 
 const html = readPageSource();
 const source = html.match(/function restoreFromUrl\(\) \{[\s\S]*?\n\}/)[0];
@@ -94,6 +95,40 @@ for (const kind of ['purchase', 'loan']) {
   assert.equal(roundTrip.fields['inst-down'].value,'15000000');
 }
 console.log('Passed: generated percentage URLs preserve matching units and restore in purchases and loans.');
+
+const og = vm.createContext({calc});
+vm.runInContext(readFileSync(new URL('../hesabkesh/og.js',import.meta.url),'utf8')
+  .replace(/^import .*;$/gm,'').replace('export default { page };',''),og);
+for (const basis of ['financed','cash']) {
+  const amounts = {'inst-cash':'60000000', 'inst-down':'12000000', 'inst-monthly-rate':'2.5', 'inst-store-n':'12'};
+  const state = vm.createContext({
+    URLSearchParams, location:{search:''}, lastCalculatorTab:'installment', instKind:'purchase',
+    instEntryMode:'store', instFirstPaymentNow:true, rawNum:id=>amounts[id] || '',
+    document:{
+      querySelector:()=>({id:'panel-installment'}),
+      getElementById:id=>({value:id==='inst-store-kind'?'monthly':basis,classList:{contains:()=>id==='inst-down-panel'}}),
+    }
+  });
+  vm.runInContext(buildSource,state);
+  const params=state.buildStateParams('inst');
+  params.set('shared','1');
+  assert.equal(params.has('sv'),false);
+  assert.equal(params.has('su'),false);
+  const roundTrip=restore('?'+params);
+  assert.deepEqual(roundTrip.calls.setStoreKind,['monthly']);
+  assert.deepEqual(roundTrip.calls.setFirstPaymentTiming,[true]);
+  assert.equal(roundTrip.fields['inst-monthly-base'].value,basis);
+  for (const [id,value] of Object.entries(amounts)) assert.equal(roundTrip.fields[id].value,value);
+  assert.ok(roundTrip.calls.calcInstallment);
+  const query=Object.fromEntries(params);
+  const preview=og.resultFromQuery(query);
+  const expected=calc.installment({cash:60000000, down:12000000, mode:'payment',
+    n:12, payment:basis==='cash'?5500000:5200000, firstPaymentNow:true, kind:'purchase'});
+  assert.deepEqual(preview,expected);
+  assert.ok(og.resultFromQuery({...query,mr:''}).error);
+  assert.ok(og.resultFromQuery({...query,mr:'-2'}).error);
+}
+console.log('Passed: monthly seller rate and base round-trip through shared URLs and the server preview.');
 
 result = restore('?tab=tools&tool=return');
 assert.deepEqual(result.calls.switchTab,['tools']);

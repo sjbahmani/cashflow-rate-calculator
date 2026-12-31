@@ -32,6 +32,32 @@ let r=compound({principal:100000000,monthlyRate:.02,months:12});
 near(r.finalValue,126824179.45625456); near(r.annualRate,1.02**12-1); near(r.simpleValue,124000000);
 assert.deepEqual(compound({principal:100,monthlyRate:0,months:12}),{finalValue:100,profit:0,simpleValue:100,compoundExtra:0,annualRate:0});
 for(const params of [{principal:0,monthlyRate:.02,months:12},{principal:100,monthlyRate:-.1,months:12},{principal:100,monthlyRate:.02,months:1.5},{principal:100,monthlyRate:10,months:1200}]) assert.throws(()=>compound(params));
+// Each deposit is made after that month's interest. Compare the closed form
+// with independent month-by-month balances for both reinvestment policies.
+const recurring={principal:100000000,monthlyRate:.02,months:12,monthlyContribution:5000000};
+const example=compound(recurring);
+near(example.finalValue,193884628.09689087);
+near(example.profit,33884628.09689087);
+near(example.simpleValue,190600000);
+near(example.compoundExtra,3284628.09689087);
+near(example.annualRate,r.annualRate);
+assert.deepEqual(compound({...recurring,monthlyContribution:0}),r);
+for(const months of [1,2,12,1200]) for(const monthlyRate of [0,1e-12,.01]) for(const principal of [0,10000]) {
+  const monthlyContribution=750;
+  const result=compound({principal,monthlyRate,months,monthlyContribution});
+  let reinvested=principal,paidIn=principal,interest=0;
+  for(let m=0;m<months;m++) {
+    reinvested+=reinvested*monthlyRate+monthlyContribution;
+    interest+=paidIn*monthlyRate;
+    paidIn+=monthlyContribution;
+  }
+  near(result.finalValue,reinvested);
+  near(result.simpleValue,paidIn+interest);
+  near(result.profit+paidIn,reinvested);
+  near(result.compoundExtra+result.simpleValue,reinvested);
+}
+for(const monthlyContribution of [-1,NaN,Infinity,'500',Number.MAX_SAFE_INTEGER]) assert.throws(()=>compound({...recurring,monthlyContribution}));
+assert.throws(()=>compound({...recurring,principal:-1}));
 const day=86400000, end=Date.UTC(2026,9,25), year=365*day;
 const returns=(deposits,finalValue,finalDate=end)=>investmentReturn({deposits,finalValue,finalDate});
 near(returns([{date:end-year,amount:100}],120).annualRate,.2);

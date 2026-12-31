@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     rate.after(summary);
     const details = document.createElement('details'); details.className = 'receipt-details';
     details.innerHTML = '<summary>جزئیات بیشتر و روش خواندن نتیجه</summary>';
-    const keep = prefix === 'inst' ? ['inst-r-cash', 'inst-r-total', 'inst-r-extra', 'inst-r-monthly'] : ['loan-r-amount', 'loan-r-payment', 'loan-r-total', 'loan-r-extra', 'loan-r-monthly'];
+    const keep = prefix === 'inst' ? ['inst-r-cash', 'inst-r-payment', 'inst-r-total', 'inst-r-extra', 'inst-r-monthly'] : ['loan-r-amount', 'loan-r-payment', 'loan-r-total', 'loan-r-extra', 'loan-r-monthly'];
     for (const row of [...card.querySelectorAll(':scope > .result-row')]) {
       if (row !== rate && !keep.some(id => row.querySelector('#' + id))) details.append(row);
     }

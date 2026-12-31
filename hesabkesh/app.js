@@ -50,9 +50,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el.value) el.value = formatNumberInput(el.value, fmt);
   });
 
-  ['inst-cash', 'inst-down', 'inst-store-value', 'inst-store-n', 'inst-profit-rate'].forEach(id => {
+  ['inst-cash', 'inst-down', 'inst-store-value', 'inst-store-n', 'inst-profit-rate', 'inst-monthly-rate'].forEach(id => {
     document.getElementById(id).addEventListener('input', updateStoreDerived);
   });
+  document.getElementById('inst-monthly-base').addEventListener('change', updateStoreDerived);
   document.getElementById('loan-rate').addEventListener('input', () => {
     loanAnnualRateOverride = null;
   });
@@ -91,24 +92,6 @@ function setChoice(ids, activeId) {
   });
 }
 
-// Same math for both kinds: the loan amount plays the cash price and the upfront fee plays the down payment.
-const INST_KIND_TEXT = {
-  'inst-kind-help':            ['خرید اعتباری از فروشگاه، بانک یا اپ‌ها، یا خرید با چک.',
-                                'وام صندوق، اپ‌های وام، وام محل کار یا خرید امتیاز وام؛ هر وامی که مبلغ قسط، نرخ سود یا جمع بازپرداختش را می‌دانی.'],
-  'inst-cash-text':            ['قیمت نقدی', 'مبلغ وام'],
-  'inst-entry-extra-title':    ['سود کل', 'سود کل دوره'],
-  'inst-entry-extra-ex':       ['مثلاً «۳٫۶ میلیون روی قیمت اضافه می‌شود»', 'مثلاً «سود کل ۴۰ میلیون»'],
-  'inst-entry-total-title':    ['جمع پرداخت', 'جمع کل بازپرداخت'],
-  'inst-entry-total-ex':       ['مثلاً «در مجموع ۳۸ میلیون پرداخت می‌کنی»', 'مثلاً «در مجموع ۱۴۰ میلیون پس می‌دهی»'],
-  'inst-first-help':           ['اگر اولین قسط موقع ثبت سفارش کم می‌شود، «همین امروز» را بزن.',
-                                'قسط اول بیشتر وام‌ها یک ماه بعد از دریافت است.'],
-  'inst-down-text':            ['مبلغ پیش‌پرداخت جدا از اقساط', 'کارمزد یا هزینه‌ای که موقع گرفتن وام می‌دهی'],
-  'inst-r-cash-label':         ['قیمت نقدی', 'مبلغ وام'],
-  'inst-r-down-label':         ['پیش‌پرداخت', 'کارمزد اول کار'],
-  'inst-r-principal-label':    ['مبلغی که عملاً تأمین مالی می‌شود', 'پولی که واقعاً دستت می‌رسد'],
-  'inst-r-pct-label':          ['درصد اضافه از قیمت نقدی', 'درصد اضافه از مبلغ وام']
-};
-
 function setInstallmentKind(kind) {
   switchTab('installment');
   const nextKind = kind === 'loan' ? 'loan' : 'purchase';
@@ -119,13 +102,14 @@ function setInstallmentKind(kind) {
   }
   if (instKind === 'loan') lastLoanPanel = 'installment';
   const i = instKind === 'loan' ? 1 : 0;
-  document.querySelector('#panel-installment .form-heading h2').textContent = i ? 'شرایط وام' : 'شرایط خرید';
-  Object.keys(INST_KIND_TEXT).forEach(id => {
-    document.getElementById(id).textContent = INST_KIND_TEXT[id][i];
+  document.querySelectorAll('#panel-installment [data-loan]').forEach(label => {
+    label.textContent = label.dataset[instKind];
   });
+  const examples = document.getElementById('landing-examples');
+  examples.hidden = examples.dataset.kind !== instKind;
   setChoice(['inst-kind-purchase', 'inst-kind-loan', 'calculator-tools'], `inst-kind-${instKind}`);
   document.getElementById('inst-entry-rate').hidden = instKind !== 'loan';
-  document.getElementById('installment-entry-choice').classList.toggle('loan-entry', instKind === 'loan');
+  document.getElementById('inst-entry-monthly').hidden = instKind === 'loan';
   document.getElementById('inst-presets-purchase').style.display = i ? 'none' : '';
   document.getElementById('inst-presets-loan').style.display = i ? '' : 'none';
   document.getElementById('inst-down-help').style.display = i ? '' : 'none';
@@ -138,9 +122,10 @@ function setInstallmentKind(kind) {
   refreshAccessibility();
 }
 
-// The three entry options map onto entry mode ('payment' | 'store') plus store kind ('extra' | 'total').
+// Known payment, or a seller quote (monthly charge, total extra or total repayment).
 const ENTRY_HELP = {
-  purchase: { extra: 'فرق جمع پرداخت‌ها با قیمت نقدی؛ مبلغ هر قسط خودکار حساب می‌شود.',
+  purchase: { monthly: 'برای هر قسط، فروشنده درصد ثابتی از مبلغ مبنا را اضافه می‌کند. مبنا با پرداخت قسط‌ها کم نمی‌شود. نرخ مؤثر ماهانه را در نتیجه ببین.',
+              extra: 'فرق جمع پرداخت‌ها با قیمت نقدی؛ مبلغ هر قسط خودکار حساب می‌شود.',
               total: 'همه پرداخت‌ها با پیش‌پرداخت؛ مبلغ هر قسط خودکار حساب می‌شود.' },
   loan:     { extra: 'سودی که روی مبلغ وام پس می‌دهی، بدون کارمزد؛ مبلغ هر قسط خودکار حساب می‌شود.',
               total: 'جمع همه قسط‌ها، بدون کارمزد؛ مبلغ هر قسط خودکار حساب می‌شود.' }
@@ -184,6 +169,21 @@ function profitIsPercent() {
     document.getElementById('inst-profit-unit').value === 'percent';
 }
 
+function storeValueField() {
+  if (document.getElementById('inst-store-kind').value === 'monthly') return 'inst-monthly-rate';
+  return profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value';
+}
+
+function storeQuote() {
+  return {
+    storeKind: document.getElementById('inst-store-kind').value,
+    storeUnit: profitIsPercent() ? 'percent' : 'amount',
+    storeValue: v(storeValueField()),
+    storeN: v('inst-store-n'),
+    monthlyBase: document.getElementById('inst-monthly-base').value
+  };
+}
+
 function setProfitUnit(unit) {
   document.getElementById('inst-profit-unit').value = unit === 'percent' ? 'percent' : 'amount';
   updateEntryChoice();
@@ -194,18 +194,23 @@ function setProfitUnit(unit) {
 function updateEntryChoice() {
   const storeKind = document.getElementById('inst-store-kind').value;
   const choice = instEntryMode === 'store' ? storeKind : 'payment';
-  setChoice(['inst-entry-payment', 'inst-entry-extra', 'inst-entry-total'], `inst-entry-${choice}`);
+  setChoice(['inst-entry-payment', 'inst-entry-monthly', 'inst-entry-extra', 'inst-entry-total'], `inst-entry-${choice}`);
   const help = document.getElementById('inst-entry-help');
   help.textContent = choice === 'payment' ? '' : ENTRY_HELP[instKind][choice];
   help.style.display = choice === 'payment' ? 'none' : '';
-  document.getElementById('inst-store-value-text').textContent =
-    document.getElementById(`inst-entry-${storeKind}-title`).textContent;
+  const monthly = storeKind === 'monthly';
+  document.getElementById('inst-monthly-base-field').hidden = !monthly;
+  document.getElementById('inst-monthly-rate-field').hidden = !monthly;
+  if (!monthly) {
+    document.getElementById('inst-store-value-text').textContent =
+      document.getElementById(`inst-entry-${storeKind}-title`).textContent;
+  }
   const percent = profitIsPercent();
   setChoice(['inst-profit-amount', 'inst-profit-percent'],
     document.getElementById('inst-profit-unit').value === 'percent' ? 'inst-profit-percent' : 'inst-profit-amount');
   document.getElementById('inst-profit-unit-field').style.display = storeKind === 'extra' ? '' : 'none';
   document.getElementById('inst-profit-rate-field').style.display = percent ? '' : 'none';
-  document.getElementById('inst-store-amount-field').style.display = percent ? 'none' : '';
+  document.getElementById('inst-store-amount-field').style.display = percent || monthly ? 'none' : '';
   document.getElementById('inst-profit-rate-help').textContent = instKind === 'loan'
     ? 'درصد روی اصل مبلغ وام برای کل دوره است، نه نرخ سالانه؛ کارمزد اولیه جدا حساب می‌شود.'
     : 'درصد روی قیمت نقدی برای کل دوره است، نه نرخ سالانه؛ پیش‌پرداخت از مجموع پرداخت‌ها کم می‌شود تا اقساط به دست بیاید.';
@@ -230,8 +235,9 @@ function resetInstallmentResult() {
 function resetInstallmentForm() {
   if (instVariableMode) toggleVariable();
 
-  ['inst-cash', 'inst-payment', 'inst-n', 'inst-store-value', 'inst-store-n', 'inst-profit-rate']
+  ['inst-cash', 'inst-payment', 'inst-n', 'inst-store-value', 'inst-store-n', 'inst-profit-rate', 'inst-monthly-rate']
     .forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('inst-monthly-base').value = 'financed';
   document.getElementById('inst-payments-var').value = '';
   setStoreKind('extra');
   setProfitUnit('amount');
@@ -244,7 +250,7 @@ function resetInstallmentForm() {
 }
 
 function setStoreKind(value) {
-  const kind = value === 'total' ? 'total' : 'extra';
+  const kind = value === 'monthly' && instKind === 'purchase' ? 'monthly' : value === 'total' ? 'total' : 'extra';
   document.getElementById('inst-store-kind').value = kind;
   updateEntryChoice();
   updateStoreDerived();
@@ -289,32 +295,38 @@ function toggleInstallmentDown() {
 
 function updateStoreDerived() {
   const note = document.getElementById('inst-store-derived');
-  const kind = document.getElementById('inst-store-kind').value;
+  const quote = storeQuote();
+  const {storeKind: kind, storeValue, storeN: n} = quote;
   const valueInput = document.getElementById('inst-store-value');
   const examples = instKind === 'loan'
     ? { extra: 'مثلاً ۴۰٬۰۰۰٬۰۰۰', total: 'مثلاً ۱۴۰٬۰۰۰٬۰۰۰' }
     : { extra: 'مثلاً ۳٬۶۰۰٬۰۰۰', total: 'مثلاً ۳۸٬۰۰۰٬۰۰۰' };
-  valueInput.placeholder = examples[kind];
+  if (kind !== 'monthly') valueInput.placeholder = examples[kind];
 
   const cash = v('inst-cash');
   const down = v('inst-down');
-  const storeValue = profitIsPercent() ? cash * v('inst-profit-rate') / 100 : v('inst-store-value');
-  const n = v('inst-store-n');
   const loan = instKind === 'loan';
-  const statedTotal = kind === 'extra' ? cash + storeValue : storeValue;
+  const statedTotal = calc.storeTotal({cash, down, ...quote});
   // A lender's stated interest or total covers the installments only; the fee comes on top.
   const installmentTotal = loan ? statedTotal : statedTotal - down;
 
-  const sourceInput = profitIsPercent() ? document.getElementById('inst-profit-rate') : valueInput;
+  const sourceInput = document.getElementById(storeValueField());
   if (instEntryMode !== 'store' || !sourceInput.value.trim() || !Number.isFinite(cash) || cash <= 0
       || !Number.isFinite(down) || down < 0 || down >= cash || !Number.isFinite(storeValue) || storeValue < 0
-      || !Number.isInteger(n) || n < 1 || n > 360 || installmentTotal <= 0) {
+      || !Number.isInteger(n) || n < 1 || n > 360 || installmentTotal <= 0
+      || !Number.isFinite(statedTotal) || statedTotal > Number.MAX_SAFE_INTEGER) {
     note.classList.remove('show');
     note.textContent = '';
     return;
   }
 
   const payment = installmentTotal / n;
+  if (kind === 'monthly') {
+    const base = quote.monthlyBase === 'cash' ? cash : cash - down;
+    note.innerHTML = `سود روی ${fmt(base)} برای ${toPersian(n)} قسط، در مجموع ${fmt(statedTotal - cash)} می‌شود. مبلغ هر قسط حدود <strong>${fmt(payment)}</strong> است.`;
+    note.classList.add('show');
+    return;
+  }
   const sourceText = loan
     ? (kind === 'extra'
       ? `با افزودن سود کل، مجموع بازپرداخت اقساط ${fmt(statedTotal)} می‌شود.`
@@ -422,6 +434,43 @@ function resetLoanForm() {
   trackEvent('calculator_reset', { calculator_type: 'loan' });
 }
 
+// Only server-rendered calculators contain previews. The static page already
+// has every article body, and opening it must keep working offline.
+function initArticlePreviews() {
+  document.querySelectorAll('#panel-articles [data-article-preview]').forEach(preview => {
+    const details = preview.closest('details');
+    const id = preview.closest('article').id;
+    const status = preview.querySelector('[role="status"]');
+    let loading = false;
+    async function loadBody() {
+      if (!details.open || loading) return;
+      loading = true;
+      status.textContent = 'در حال دریافت متن مقاله…';
+      try {
+        const response = await fetch(preview.querySelector('a').href, {
+          mode: 'same-origin', redirect: 'error', referrerPolicy: 'no-referrer'
+        });
+        if (!response.ok) throw new Error('Article unavailable');
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const body = page.getElementById(id)?.querySelector('.article-full');
+        if (!body) throw new Error('Article body missing');
+        // Standalone documents use ordinary links. Here, keep calculator inputs
+        // in place when following a link from one article to another.
+        body.querySelectorAll('a[href^="/articles/"]').forEach(link => {
+          link.addEventListener('click', event => openArticlePermalink(event, link));
+        });
+        preview.replaceWith(body);
+        details.removeEventListener('toggle', loadBody);
+      } catch {
+        status.textContent = 'متن مقاله بارگذاری نشد. برای تلاش دوباره، این بخش را ببند و باز کن.';
+        loading = false;
+      }
+    }
+    details.addEventListener('toggle', loadBody);
+    if (details.open) loadBody();
+  });
+}
+
 // Article links also work on landing pages and when opened directly by hash.
 function articleFromHash() {
   const id = location.hash.slice(1) || new URLSearchParams(location.search).get('article');
@@ -507,16 +556,16 @@ function announcePresetResult(prefix) {
   const rect = result.getBoundingClientRect();
   const isBelowFold = rect.top > window.innerHeight * 0.72;
   const isMobile = window.innerWidth <= 768;
-  if (!isBelowFold && !isMobile) return;
+  if (rect.top >= 0 && !isBelowFold && !isMobile) return;
 
   const targetY = window.scrollY + rect.top - 24;
   window.scrollTo({ top: Math.max(0, targetY), behavior: preferredScrollBehavior() });
 }
 
-function loadInstallmentPreset(cash, down, payment, n, kind = 'purchase') {
+function loadInstallmentPreset(cash, down, payment, n, kind = 'purchase', firstPaymentNow = false) {
   setInstallmentKind(kind);
   setInstallmentEntryMode('payment');
-  setFirstPaymentTiming(false);
+  setFirstPaymentTiming(firstPaymentNow);
   if (instVariableMode) toggleVariable();
   setInstallmentDownVisibility(down > 0);
   setFmtValue('inst-cash', cash, 'money');
@@ -527,7 +576,24 @@ function loadInstallmentPreset(cash, down, payment, n, kind = 'purchase') {
   announcePresetResult('inst');
 }
 
-function loadStorePreset(cash, down, storeValue, n, storeKind, firstPaymentNow, kind = 'purchase') {
+function loadMarriageExample(amount) {
+  setInstallmentKind('loan');
+  setInstallmentEntryMode('payment');
+  setFirstPaymentTiming(false);
+  if (!instVariableMode) toggleVariable();
+  setInstallmentDownVisibility(false);
+  setFmtValue('inst-cash', amount, 'money');
+  document.getElementById('inst-payments-var').value = formatPaymentLines(calc.marriageSchedule(amount).join('\n'));
+  updateVarCounter();
+  calcInstallment();
+  announcePresetResult('inst');
+}
+
+function loadMonthlyPreset(cash, down, rate, n, basis = 'financed') {
+  loadStorePreset(cash, down, rate, n, 'monthly', false, 'purchase', basis);
+}
+
+function loadStorePreset(cash, down, storeValue, n, storeKind, firstPaymentNow, kind = 'purchase', basis = 'financed') {
   setInstallmentKind(kind);
   setInstallmentEntryMode('store');
   setFirstPaymentTiming(firstPaymentNow);
@@ -536,7 +602,12 @@ function loadStorePreset(cash, down, storeValue, n, storeKind, firstPaymentNow, 
   setFmtValue('inst-cash', cash, 'money');
   setFmtValue('inst-down', down, 'money');
   setProfitUnit('amount');
-  setFmtValue('inst-store-value', storeValue, 'money');
+  if (storeKind === 'monthly') {
+    document.getElementById('inst-monthly-base').value = basis;
+    setFmtValue('inst-monthly-rate', storeValue, 'rate');
+  } else {
+    setFmtValue('inst-store-value', storeValue, 'money');
+  }
   setFmtValue('inst-store-n', n, 'count');
   updateStoreDerived();
   calcInstallment();
@@ -573,7 +644,15 @@ function showFormError(id, msg) {
   if (!input) return;
   input.classList.add('invalid'); input.setAttribute('aria-invalid', 'true');
   const error = document.createElement('p'); error.className = 'inline-field-error';
-  error.id = fieldId + '-field-error'; error.textContent = msg;
+  error.id = fieldId + '-field-error';
+  // The full alert is below the fields. Keep these inline hints to one line
+  // so an invalid quote does not move the rest of the form.
+  const hints = {
+    'inst-cash': 'عدد بزرگ‌تر از صفر وارد کن.',
+    'inst-store-n': '۱ تا ۳۶۰ ماه کامل',
+    'inst-monthly-rate': v('inst-monthly-rate') >= 0 ? 'مقدار را بررسی کن.' : 'صفر یا بیشتر وارد کن.'
+  };
+  error.textContent = hints[fieldId] || msg;
   input.after(error);
   input.setAttribute('aria-describedby', [input.getAttribute('aria-describedby'), error.id].filter(Boolean).join(' '));
   if (!restoringState) { input.focus({ preventScroll: true }); input.scrollIntoView({ block: 'center', behavior: preferredScrollBehavior() }); }
@@ -604,10 +683,7 @@ function calcInstallment() {
     mode: instEntryMode === 'store' ? 'store' : (instVariableMode ? 'variable' : 'payment'),
     payment: v('inst-payment'),
     n: v('inst-n'),
-    storeKind: document.getElementById('inst-store-kind').value,
-    storeUnit: profitIsPercent() ? 'percent' : 'amount',
-    storeValue: v(profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value'),
-    storeN: v('inst-store-n'),
+    ...storeQuote(),
     varPayments: parseVarPayments(),
     firstPaymentNow: instFirstPaymentNow,
     kind: instKind
@@ -750,9 +826,15 @@ function buildStateParams(prefix) {
     if (instKind === 'loan') p.set('inst', 'loan');
     put('cash', rawNum('inst-cash'));
     if (instEntryMode === 'store') {
-      p.set('mode', 'store'); p.set('kind', document.getElementById('inst-store-kind').value);
-      if (profitIsPercent()) p.set('su', 'percent');
-      put('sv', rawNum(profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value'));
+      const kind = document.getElementById('inst-store-kind').value;
+      p.set('mode', 'store'); p.set('kind', kind);
+      if (kind === 'monthly') {
+        p.set('basis', document.getElementById('inst-monthly-base').value);
+        put('mr', rawNum('inst-monthly-rate'));
+      } else {
+        if (profitIsPercent()) p.set('su', 'percent');
+        put('sv', rawNum(profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value'));
+      }
       put('sn', rawNum('inst-store-n'));
     } else if (instVariableMode) {
       p.set('mode', 'variable');
@@ -801,7 +883,12 @@ function restoreFromUrl() {
   fill('pmt', 'inst-payment', 'money');
   fill('n', 'inst-n', 'count');
   setProfitUnit(p.get('su'));
-  fill(profitIsPercent() && p.has('pv') ? 'pv' : 'sv', profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value', profitIsPercent() ? 'rate' : 'money');
+  if (p.get('kind') === 'monthly') {
+    document.getElementById('inst-monthly-base').value = p.get('basis') === 'cash' ? 'cash' : 'financed';
+    fill('mr', 'inst-monthly-rate', 'rate');
+  } else {
+    fill(profitIsPercent() && p.has('pv') ? 'pv' : 'sv', profitIsPercent() ? 'inst-profit-rate' : 'inst-store-value', profitIsPercent() ? 'rate' : 'money');
+  }
   fill('sn', 'inst-store-n', 'count');
   if (p.get('var')) {
     document.getElementById('inst-payments-var').value = formatPaymentLines(p.get('var').split(',').join('\n'));
@@ -836,6 +923,7 @@ function restoreFromUrl() {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-reference-effective]').forEach(el => { el.textContent = fmtPct(calc.COMPARISON_BENCHMARK.effectiveAnnual); });
   document.querySelectorAll('[data-reference-nominal]').forEach(el => { el.textContent = fmtPct(calc.COMPARISON_BENCHMARK.nominalAnnual); });
+  initArticlePreviews();
   const articleRequested = articleFromHash();
   restoreFromUrl();
   if (articleRequested) openArticle(articleRequested);

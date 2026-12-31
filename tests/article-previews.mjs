@@ -12,7 +12,9 @@ const source = fs.readFileSync('hesabkesh/og.js', 'utf8')
 const context = vm.createContext({ fs: { readFileSync: () => template }, calc, pages });
 vm.runInContext(source, context);
 const articleBodies = new Set();
-for (const id of ['article-rate-guide', 'article-effective-rate', 'article-installment-impact']) {
+const ids = [...template.matchAll(/<article class="card article-card" id="([^"]+)"/g)].map(m => m[1]);
+assert.ok(ids.includes('article-investment-return'));
+for (const id of ids) {
   let response;
   context.page({
     uri: '/articles/' + id.slice(8), args: {},
@@ -28,6 +30,12 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.equal([...response.matchAll(/<h1\b/g)].length, 1);
   assert.ok(response.includes('<h1 id="' + id + '-title">' + title + '</h1>'));
   assert.ok(response.includes('<details class="article-details" open>'), 'full article is open before scripts run');
+  assert.match(response, /<div class="article-full\b/);
+  assert.ok(response.includes('<a class="wordmark" href="/">'), 'wordmark links to site root');
+  if (id === 'article-investment-return') {
+    assert.ok(response.includes('href="/articles/rate-guide"'), 'article links survive handler removal');
+    assert.ok(response.includes('overview-of-the-global-investment-performance-standards'), 'retain article sources');
+  }
   assert.ok(!response.includes('id="panel-installment"'), 'article pages do not duplicate calculator content');
   assert.ok(!response.includes('onclick='), 'article navigation works without calculator handlers');
   assert.ok(!response.includes('src="./experience.js"'));
@@ -49,10 +57,81 @@ for (const id of ['article-rate-guide', 'article-effective-rate', 'article-insta
   assert.ok(!response.includes('noindex'));
   articleBodies.add(response.split('<body')[1]);
 }
-assert.equal(articleBodies.size, 3, 'each article serves a distinct body');
+assert.equal(articleBodies.size, ids.length, 'each article serves a distinct body');
 console.log('Passed: distinct article documents without calculator scripts, expanded content, single main heading, article schema, and working navigation.');
 assert.equal(context.articlePreview(html, 'article-missing'), null);
 assert.equal(context.articlePreview(html, '.*'), null);
+
+assert.equal([...template.matchAll(/<div class="article-full\b/g)].length, ids.length);
+assert.ok(!template.includes('data-article-preview'), 'static pages work offline');
+for (const uri of ['/', ...Object.keys(pages)]) {
+  let page;
+  context.page({ uri, args: {}, variables: { document_root: '.', request_uri: uri }, headersOut: {},
+    return(status, body) { assert.equal(status, 200); page = body; }, error: assert.fail });
+  assert.ok(!page.includes('class="article-full'), 'omit hidden article bodies on ' + uri);
+  assert.equal([...page.matchAll(/<p data-article-preview>/g)].length, ids.length);
+  for (const id of ids) {
+    const card = context.articlePreview(page, id).content;
+    const original = context.articlePreview(template, id).content;
+    assert.ok(card.startsWith(original.split('<div class="article-full')[0]), 'retain heading, intro and summary');
+    assert.ok(card.includes('href="/articles/' + id.slice(8) + '" target="_blank" rel="noopener noreferrer"'));
+    assert.ok(card.includes('</details>'), 'retain disclosure on ' + uri);
+  }
+}
+console.log('Passed: full static articles and compact server-rendered calculators with independent fallback links.');
+
+// Exercise the shipped toggle handler. An unavailable or mismatched document
+// must leave the ordinary link usable and allow a retry on the next opening.
+{
+  const id = 'article-investment-return', href = 'https://hesabkesh.ir/articles/investment-return';
+  const status = {}, link = { href }, listeners = {}, calls = [];
+  const disclosure = {
+    open: false,
+    addEventListener(type, fn) { listeners[type] = fn; },
+    removeEventListener(type, fn) { assert.equal(listeners[type], fn); delete listeners[type]; }
+  };
+  let inserted, follow;
+  const preview = {
+    closest(tag) { return tag === 'details' ? disclosure : { id }; },
+    querySelector(selector) { return selector === 'a' ? link : status; },
+    replaceWith(node) { inserted = node; }
+  };
+  const nested = { addEventListener(type, fn) { assert.equal(type, 'click'); follow = fn; } };
+  const full = { querySelectorAll: () => [nested] };
+  const fixture = {
+    document: { querySelectorAll: () => [preview] },
+    fetch: async (url, opts) => {
+      calls.push([url, opts.mode, opts.referrerPolicy, opts.redirect]);
+      return { ok: calls.length > 1, text: async () => calls.length === 2 ? 'wrong' : id };
+    },
+    DOMParser: class {
+      parseFromString(text, type) {
+        assert.equal(type, 'text/html');
+        return { getElementById: key => key === text ? { querySelector: sel => sel === '.article-full' && full } : null };
+      }
+    },
+    openArticlePermalink(event, target) { assert.equal(target, nested); }
+  };
+  const initializer = html.match(/function initArticlePreviews\(\) \{[\s\S]*?\n\}/)[0];
+  vm.runInNewContext(initializer + '\ninitArticlePreviews();', fixture);
+  await listeners.toggle();
+  assert.equal(calls.length, 0, 'no article downloads until disclosure opens');
+  for (const reason of ['HTTP error', 'wrong article']) {
+    disclosure.open = true;
+    await listeners.toggle();
+    assert.ok(status.textContent.includes('بارگذاری نشد'), reason);
+    assert.equal(inserted, undefined, 'keep fallback link on failure');
+    disclosure.open = false;
+    await listeners.toggle();
+  }
+  disclosure.open = true;
+  await Promise.all([listeners.toggle(), listeners.toggle()]);
+  assert.deepEqual(calls, Array(3).fill([href, 'same-origin', 'no-referrer', 'error']));
+  assert.equal(inserted, full);
+  assert.equal(listeners.toggle, undefined, 'do not download a loaded article again');
+  follow({});
+}
+console.log('Passed: on-demand article loads, safe retries, duplicate request suppression and in-page navigation.');
 
 const navigation = html.slice(html.indexOf('function articleFromHash()'), html.indexOf("window.addEventListener('hashchange'"));
 let opened = false, focused = false;
@@ -99,12 +178,12 @@ for (const suffix of ['#article-installment-impact', '']) {
   };
   const state = {
     profitIsPercent: () => false, URLSearchParams, location: url, restoringState: false, instKind: 'purchase',
-    window: {}, INST_KIND_TEXT: {}, lastCalculatorTab: 'installment',
+    window: {}, lastCalculatorTab: 'installment',
     document: {
       body: { classList: classes, dataset: {} },
       getElementById(id) {
         if (id === article.id) return article;
-        return fields[id] ||= { classList: classes, style: {}, value: '', setAttribute() {}, options: [] };
+        return fields[id] ||= { classList: classes, dataset: {}, style: {}, value: '', setAttribute() {}, options: [] };
       },
       querySelectorAll() { return []; },
       querySelector() { return {}; },

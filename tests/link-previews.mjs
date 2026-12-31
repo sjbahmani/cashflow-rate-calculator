@@ -84,6 +84,8 @@ const resultCases = [
   { tab: 'loan', amount: '100000000', rate: '23', term: '24', type: 'on-balance', shared: '1' },
   { cash: '100000000', down: '5000000', mode: 'store', kind: 'extra', su: 'percent', sv: '23', sn: '24', inst: 'loan', shared: '1' },
   { cash: '30000000', mode: 'variable', var: '10000000,12000000,12000000', first: 'now', shared: '1' },
+  { cash: '60000000', down: '12000000', mode: 'store', kind: 'monthly', basis: 'financed', mr: '2.5', sn: '12', shared: '1' },
+  { cash: '60000000', down: '12000000', mode: 'store', kind: 'monthly', basis: 'cash', mr: '۲٫۵', sn: '12', first: 'now', shared: '1' },
   { cash: '30000000', pmt: '3000000', n: '10', shared: '1' },
 ];
 for (const args of resultCases) {
@@ -113,3 +115,20 @@ assert.equal(image.readUInt32BE(16), 1200);
 assert.equal(image.readUInt32BE(20), 630);
 assert.ok(image.length < 5 * 1024 * 1024);
 console.log('Passed: og-image.png is a 1200×630 PNG small enough for social crawlers.');
+
+// Personal inputs should never create another search result. Ordinary
+// campaign parameters must keep the original page indexable.
+for (const [path, args] of [
+  ['/compound-interest', {tab:'tools', tool:'compound', principal:'10000000', monthly:'2000', yield:'2', months:'12'}],
+  ['/investment-return', {tab:'tools', tool:'return', dep:'1405-01-02_5000', value:'7000'}],
+  ['/phone-installments', {cash:'10000000'}],
+  ['/phone-installments', {mode:'store', kind:'monthly', mr:'2', sn:'12'}],
+  ['/bank-loan', {tab:'loan', rate:'23', term:'60'}],
+  ['/compound-interest', {tab:'tools', tool:'compound', yield:'2', months:'36'}],
+  ['/articles/effective-rate', {cash:'10000000'}],
+]) {
+  const html = render(path,args).body;
+  assert.equal(meta(html, 'name', 'robots'), 'noindex, follow');
+  assert.ok(html.includes('rel="canonical" href="https://hesabkesh.ir'+path+'"'));
+  assert.equal(meta(render(path,{utm_source:'news'}).body, 'name', 'robots'), 'index, follow');
+}

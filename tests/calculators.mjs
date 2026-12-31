@@ -43,3 +43,27 @@ for (const kind of ['purchase', 'loan']) {
 }
 assert.ok(calc.installment({...purchase,mode:'store',storeKind:'extra',storeUnit:'percent',storeValue:-1,storeN:12}).error);
 console.log('Passed: whole-term percentages equal profit amounts for purchases and loans, including fees, down payments, zero and decimal rates.');
+
+const seller = {...purchase, cash:60000000, down:12000000, mode:'store', storeKind:'monthly',
+  monthlyBase:'financed', storeValue:2.5, storeN:12};
+for (const [monthlyBase, extra] of [['financed',14400000], ['cash',18000000]]) {
+  for (const firstPaymentNow of [false,true]) {
+    const quote = {...seller, monthlyBase, firstPaymentNow};
+    const result = calc.installment(quote);
+    assert.equal(result.extra, extra);
+    assert.equal(result.totalPaid, seller.cash + extra);
+    assert.equal(result.payment, (seller.cash - seller.down + extra) / seller.storeN);
+    assert.deepEqual(result, calc.installment({...quote, mode:'payment', n:12, payment:result.payment}));
+  }
+}
+const phone = calc.installment({...seller, down:0, storeValue:2});
+assert.equal(phone.payment, 6200000);
+assert.equal(phone.pct, 24);
+assert.equal(calc.fmtPct(phone.ear), '۵۰٫۷٪');
+assert.equal(calc.installment({...seller, storeValue:0}).ear, 0);
+for (const change of [{kind:'loan'},{storeValue:-1},{storeValue:NaN},{storeValue:Infinity},
+  {storeValue:1e300},{monthlyBase:'unknown'},{storeN:0},{storeN:2.5},{storeN:361},
+  {down:60000000},{storeN:1,firstPaymentNow:true}]) {
+  assert.ok(calc.installment({...seller,...change}).error);
+}
+console.log('Passed: monthly seller charges use the chosen fixed base and the effective rate follows the payment schedule.');

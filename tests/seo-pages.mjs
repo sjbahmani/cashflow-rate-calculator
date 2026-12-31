@@ -14,10 +14,50 @@ const nginx = read('hesabkesh.nginx.conf');
 const normalized = nginx.match(/location ~ \^\/\(([^)]+)\)/)[1].split('|');
 const titles = new Set(), descriptions = new Set(), headings = new Set();
 const directory = template.match(/<nav class="calculator-directory"[^>]*>([\s\S]*?)<\/nav>/)[1];
-for (const [path, landing] of Object.entries(pages)) {
+function render(path, args = {}) {
   let html;
-  context.page({ uri: path, args: {}, headersOut: {}, variables: { document_root: '.', request_uri: path },
-    return(status, body) { assert.equal(status, 200); html = body; }, error(message) { throw new Error(message); } });
+  context.page({ uri: path, args, headersOut: {}, variables: { document_root: '.', request_uri: path },
+    return(status, body) { assert.equal(status, 200); html = body; }, error: assert.fail });
+  return html;
+}
+const home = render('/');
+assert.ok(home.includes('"@type": "FAQPage"') && home.includes('class="footer-disclosure"'));
+for (const [path, landing] of Object.entries(pages)) {
+  const html = render(path);
+  // A non-JS visitor and the hydrated app should start on the same form.
+  const preset = new URLSearchParams(landing.preset);
+  const panel = preset.get('tab') || 'installment';
+  const kind = preset.get('inst') || 'purchase';
+  const choice = panel === 'tools' ? 'calculator-tools' : 'inst-kind-' + (panel === 'loan' ? 'loan' : kind);
+  const active = [...html.matchAll(/id="panel-([a-z]+)" class="panel[^"]* active"/g)].map(m => m[1]);
+  assert.deepEqual(active, [panel], path);
+  assert.ok(html.includes('id="' + choice + '" aria-pressed="true"'), path);
+  assert.doesNotMatch(html, /FAQPage|class="footer-disclosure"/);
+  assert.ok(html.indexOf('id="calculator-guide"') < html.indexOf('class="calculator-directory"'));
+  if (landing.examples) {
+    assert.ok(html.includes('id="landing-examples" data-kind="' + kind + '">' + landing.examples));
+  }
+  if (panel === 'tools') {
+    const tool = preset.get('tool');
+    assert.ok(html.includes('id="tool-tab-' + tool + '" role="tab" aria-selected="true"'));
+    assert.ok(html.includes('aria-labelledby="tool-tab-' + tool + '">'));
+    assert.equal((html.match(/role="tabpanel" [^>]+ hidden>/g)||[]).length,1);
+  }
+  if (kind === 'loan') {
+    assert.match(html, /id="inst-cash-text"[^>]*>مبلغ وام<\/span>/);
+    assert.match(html, /<button hidden [^>]*id="inst-entry-monthly"/);
+    assert.doesNotMatch(html, /id="inst-entry-rate"[^>]* hidden/);
+    assert.match(html, /id="inst-presets-purchase" style="display:none"/);
+    assert.doesNotMatch(html, /id="inst-presets-loan"[^>]*display:none/);
+  }
+  if (preset.has('grace')) {
+    assert.ok(html.includes('class="grace-panel open"'));
+    assert.match(html, /id="loan-grace"[^>]*value="۳"/);
+    assert.ok(html.includes('id="loan-type" value="on-balance"'));
+    assert.doesNotMatch(render(path, { tab:'loan', amount:'200' }), /class="grace-panel open"/);
+  }
+  assert.equal(render(path, { utm_source:'example' }), html);
+  assert.ok(html.includes('<meta name="robots" content="index, follow">'));
   assert.equal(html.match(/<title>([^<]+)<\/title>/)[1], landing.title);
   assert.equal(html.match(/<h1 id="hero-heading">([^<]+)<\/h1>/)[1], landing.question);
   assert.equal(html.match(/<p class="hero-subtitle">([^<]+)<\/p>/)[1], landing.answer);

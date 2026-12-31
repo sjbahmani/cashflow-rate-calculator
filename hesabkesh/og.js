@@ -29,14 +29,16 @@ function resultFromQuery(args) {
     });
   }
   if (args.cash) {
+    const monthly = args.kind === 'monthly';
     return calc.installment({
       cash: num(args, 'cash'),
       down: num(args, 'down', 0),
       mode: args.mode === 'store' || args.mode === 'variable' ? args.mode : 'payment',
       payment: num(args, 'pmt'),
       n: num(args, 'n'),
-      storeKind: args.kind === 'total' ? 'total' : 'extra',
-      storeValue: num(args, args.pv !== undefined ? 'pv' : 'sv'),
+      storeKind: monthly ? 'monthly' : args.kind === 'total' ? 'total' : 'extra',
+      storeValue: num(args, monthly ? 'mr' : args.pv !== undefined ? 'pv' : 'sv'),
+      monthlyBase: args.basis === 'cash' ? 'cash' : 'financed',
       storeUnit: args.su === 'percent' ? 'percent' : 'amount',
       storeN: num(args, 'sn'),
       varPayments: (args['var'] || '').split(',').filter(value => value.trim() !== '')
@@ -70,8 +72,65 @@ function setPreview(html, title, description, url) {
   return fill(html, /(<link rel="canonical" href=")[^"]*(")/, escapeAttr(url));
 }
 
+// Match the clean URL's first paint to the form restored by app.js.
+// Keep explicit shared-link inputs in the browser's restoration path.
+function initialForm(html, preset) {
+  const bank = preset.indexOf('tab=loan') === 0;
+  const loan = preset.indexOf('inst=loan') === 0;
+  const tools = preset.indexOf('tab=tools') === 0;
+  if (!bank && !loan && !tools) return html;
+  const selected = tools ? 'calculator-tools' : 'inst-kind-loan';
+  const isReturn = tools && preset.indexOf('tool=return') !== -1;
+  const grace = bank && preset.match(/(?:^|&)grace=([0-9]+)(?:&|$)/);
+  const balance = bank && preset.indexOf('type=on-balance') !== -1;
+  html = html.replace(/<button [^>]* id="([^"]+)"[^>]*>/g, (tag, id) => {
+    let active;
+    if (id === 'inst-kind-purchase' || id === selected) active = id === selected;
+    else if (balance && (id === 'loan-type-principal' || id === 'loan-type-balance')) active = id === 'loan-type-balance';
+    else if (isReturn && (id === 'tool-tab-compound' || id === 'tool-tab-return')) {
+      active = id === 'tool-tab-return';
+      tag = active ? tag.replace(' tabindex="-1"', '') : tag.replace(' role="tab"', ' role="tab" tabindex="-1"');
+    } else if (loan && id === 'inst-entry-rate') return tag.replace(' hidden', '');
+    else if (loan && id === 'inst-entry-monthly') return tag.replace('<button ', '<button hidden ');
+    else if (grace && id === 'loan-grace-toggle') return tag.replace('aria-expanded="false"', 'aria-expanded="true"');
+    else return tag;
+    return tag.replace(/class="([^"]+)"/, (all, classes) =>
+      'class="' + classes.replace(' active', '') + (active ? ' active' : '') + '"')
+      .replace(/(aria-(?:pressed|selected)=")(?:true|false)"/, (all, start) => start + String(active) + '"');
+  });
+  if (loan) {
+    return html.replace(/( data-loan="([^"]*)">)[^<]*/g, (all, start, label) => start + label)
+      .replace('id="inst-presets-purchase"', 'id="inst-presets-purchase" style="display:none"')
+      .replace(/(id="inst-presets-loan"[^>]*) style="display:none"/, '$1')
+      .replace('id="inst-down-help" style="display:none"', 'id="inst-down-help"')
+      .replace('>پیش‌پرداخت دارم</button>', '>کارمزد یا هزینه اول کار دارم</button>')
+      .replace('id="inst-cash" data-fmt="money" placeholder="مثلاً ۵۰٬۰۰۰٬۰۰۰"', 'id="inst-cash" data-fmt="money" placeholder="مثلاً ۱۰۰٬۰۰۰٬۰۰۰"')
+      .replace('id="inst-down" data-fmt="money" placeholder="مثلاً ۱۰٬۰۰۰٬۰۰۰"', 'id="inst-down" data-fmt="money" placeholder="مثلاً ۲٬۰۰۰٬۰۰۰"');
+  }
+  html = html.replace('id="panel-installment" class="panel calculator-panel active"', 'id="panel-installment" class="panel calculator-panel"');
+  if (tools) {
+    html = html.replace('id="panel-tools" class="panel"', 'id="panel-tools" class="panel active"');
+    if (isReturn) html = html.replace('aria-labelledby="tool-tab-compound">', 'aria-labelledby="tool-tab-compound" hidden>')
+      .replace('aria-labelledby="tool-tab-return" hidden>', 'aria-labelledby="tool-tab-return">');
+    return html;
+  }
+  html = html.replace('id="panel-loan" class="panel calculator-panel"', 'id="panel-loan" class="panel calculator-panel active"');
+  if (balance) html = html.replace('id="loan-type" value="on-principal"', 'id="loan-type" value="on-balance"');
+  if (grace) html = html.replace('class="grace-panel" id="grace-panel"', 'class="grace-panel open" id="grace-panel"')
+    .replace('حالت پیشرفته: افزودن دوره تنفس', 'حذف دوره تنفس')
+    .replace(/(id="loan-grace"[^>]*)value=""/, (match, start) => start + 'value="' + calc.toPersian(grace[1]) + '"');
+  return html;
+}
+
 function applyLanding(html, path, lp) {
   html = html.replace(/<script id="website-schema" type="application\/ld\+json">[\s\S]*?<\/script>\n/, '');
+  html = html.replace(/<script id="home-faq"[^>]*>[\s\S]*?<\/script>\n/, '')
+    .replace(/<!-- home-help -->[\s\S]*?<!-- \/home-help -->/, '');
+  if (lp.examples) {
+    const kind = lp.preset.indexOf('inst=loan') === 0 ? 'loan' : 'purchase';
+    html = html.replace('<div id="landing-examples" hidden></div>', () =>
+      '<div id="landing-examples" data-kind="' + kind + '">' + lp.examples + '</div>');
+  }
   html = fill(html, /(<title>)[^<]*(<\/title>)/, escapeAttr(lp.title));
   html = setMeta(html, 'name', 'description', lp.description);
   html = setPreview(html, lp.title, lp.description, SITE + path);
@@ -83,6 +142,7 @@ function applyLanding(html, path, lp) {
     schema.name = lp.question + ' | حساب کش';
     schema.url = SITE + path;
     schema.description = lp.description;
+    delete schema.featureList;
     return start + '\n' + JSON.stringify(schema).replace(/</g, '\\u003c') + '\n' + end;
   });
   html = fill(html, /(<section id="calculator-guide"[^>]*>)[\s\S]*?(<\/section><!-- \/calculator-guide -->)/,
@@ -147,10 +207,12 @@ function renderArticle(html, article) {
   if (article.modified && /^\d{4}-\d{2}-\d{2}$/.test(article.modified)) schema.dateModified = article.modified;
   head += '\n<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g, '\\u003c') + '</script>\n</head>';
   const header = html.match(/<header class="site-header">[\s\S]*?<\/header>/)[0]
+    .replace('href="./"', 'href="/"')
     .replace(/<nav[\s\S]*?<\/nav>/, '<nav class="tabs" aria-label="بخش‌های حساب کش">' +
       '<a href="/">محاسبه‌گر</a><a href="/articles">همهٔ مقالات</a></nav>');
   const content = article.content
     .replace(/<h2([^>]*)>[\s\S]*?<\/h2>/, () => '<h1 id="' + article.id + '-title">' + escapeAttr(article.title) + '</h1>')
+    .replace(/ onclick="[^"]*"/g, '')
     .replace(/<details class="article-details">/g, '<details class="article-details" open>');
   const related = [];
   const cards = html.match(/<article class="card article-card" id="[^"]+"[\s\S]*?<\/article>/g) || [];
@@ -188,6 +250,19 @@ function renderArticleIndex(html) {
   return setMeta(output, 'property', 'og:type', 'website');
 }
 
+// Keep the full articles in the static template and their standalone pages.
+// Calculator routes need only the introduction and a working link until opened.
+function articleSummaries(html) {
+  return html.replace(/<article class="card article-card" id="article-([a-z-]+)"[\s\S]*?<\/article>/g, (card, slug) => {
+    const start = card.indexOf('<div class="article-full');
+    const end = card.lastIndexOf('</details>');
+    if (start < 0 || end <= start) return card;
+    return card.slice(0, start) + '<p data-article-preview><span role="status"></span> ' +
+      '<a href="/articles/' + slug + '" target="_blank" rel="noopener noreferrer">باز کردن صفحهٔ مقاله</a></p>' +
+      card.slice(end);
+  });
+}
+
 function page(r) {
   if (r.uri === '/about') {
     r.headersOut['Content-Type'] = 'text/html';
@@ -202,7 +277,19 @@ function page(r) {
   }
 
   let html = fs.readFileSync(r.variables.document_root + '/index.html', 'utf8');
-  if (landing) html = applyLanding(html, r.uri, landing);
+  // Include unfinished forms and legacy article links with saved inputs.
+  // Leave ordinary tracking parameters on the clean indexable page.
+  const inputKeys = ['cash', 'down', 'pmt', 'var', 'n', 'mr', 'sv', 'pv', 'sn', 'amount',
+    'rate', 'term', 'grace', 'principal', 'monthly', 'yield', 'months', 'dep', 'end', 'value', 'shared'];
+  if (inputKeys.some(key => r.args[key] !== undefined)) {
+    html = setMeta(html, 'name', 'robots', 'noindex, follow');
+  }
+  if (landing) {
+    html = applyLanding(html, r.uri, landing);
+    if (!['tab', 'cash', 'amount', 'inst', 'tool', 'calc', 'article', 'type', 'grace'].some(key => r.args[key] !== undefined)) {
+      html = initialForm(html, landing.preset);
+    }
+  }
   html = html.replace(/<body(?=[ >])/, '<body data-rendered="server"');
 
   const article = articlePreview(html, articleRoute ? 'article-' + articleRoute[1] : r.args.article);
@@ -228,6 +315,7 @@ function page(r) {
     return;
   }
 
+  html = articleSummaries(html);
   let res = null;
   try {
     res = resultFromQuery(r.args);
@@ -236,9 +324,7 @@ function page(r) {
   }
 
   if (res && !res.error) {
-    // Personalized calculations are for sharing, not separate search entries.
-    // Keep their canonical URL for Telegram's result-specific previews.
-    html = setMeta(html, 'name', 'robots', 'noindex, follow');
+    // Keep the result-specific canonical URL for Telegram previews.
     const p = calc.verdictProfile(res.ear);
     // Large-image cards may show only a shortened title, without the description.
     // Put the calculated rate first so the key result survives truncation.

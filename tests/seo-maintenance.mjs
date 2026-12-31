@@ -27,6 +27,7 @@ for(const uri of urls){
  for(const [,href] of html.matchAll(/<a\b[^>]*href="([^"]+)"/g)){
   const target=new URL(href.replaceAll('&amp;','&'),url);
   if(target.origin!==url.origin)continue;
+  assert.ok(urls.includes(target.pathname), 'broken link from '+uri+' to '+href);
   assert.equal(target.search, '', 'internal navigation must use clean URLs: '+href);
  }
  for(const [,asset,token] of html.matchAll(/(?:src|href)="\.\/([a-z0-9-]+\.(?:css|js))\?v=([^"]+)"/g)){
@@ -59,5 +60,34 @@ assert.deepEqual([accumulated, interestOnly].map(result => [
 ]), [[0, 7010081, 147211697, '۱۹٫۶٪'], [1800000, 6703859, 146181048, '۱۹٫۶٪']]);
 assert.equal(calc.loan({amount:120000000,rateAnn:0,n:24,grace:0,loanType:'on-balance'}).payment,5000000);
 assert.equal(calc.loan({amount:300000000,rateAnn:0,n:120,grace:0,loanType:'on-balance'}).payment,2500000);
+for (const [amount, fee1, fee2, fee10, total] of [
+  [300000000, 12000000, 10800000, 1200000, 366000000],
+  [350000000, 14000000, 12600000, 1400000, 427000000]
+]) {
+  const payments = calc.marriageSchedule(amount);
+  assert.equal(payments.length,120);
+  assert.deepEqual([payments[0],payments[12],payments[108]],[fee1,fee2,fee10]);
+  for (let year=0; year<10; year++) {
+    const principal = payments.slice(12*year+1, 12*year+12);
+    assert.ok(principal.every(value=>Number.isInteger(value) && Math.abs(value-amount/110)<1));
+    assert.equal(principal.reduce((a,b)=>a+b),amount/10);
+  }
+  const receipt=calc.installment({cash:amount,down:0,kind:'loan',mode:'variable',varPayments:payments});
+  assert.equal(receipt.totalPaid,total);
+  assert.equal(receipt.extra,total-amount);
+}
+for (const [months,payment,total] of [[6,11200000,67200000],[12,6200000,74400000],[24,3700000,88800000]]) {
+  const receipt=calc.installment({cash:60000000,down:0,kind:'purchase',mode:'store',
+    storeKind:'monthly',monthlyBase:'financed',storeN:months,storeValue:2});
+  assert.equal(receipt.payment,payment);
+  assert.equal(receipt.totalPaid,total);
+}
+const bank = {amount:500000000,rateAnn:23,n:60,grace:0};
+for (const [method, payment, extra, rate] of [
+  ['on-balance',14095236,345714133,'۲۵٫۶٪'], ['on-principal',17916667,575000000,'۴۱٫۹٪']
+]) {
+  const result=calc.loan({...bank,loanType:method});
+  assert.deepEqual([Math.round(result.payment),Math.round(result.extra),calc.fmtPct(result.ear)],[payment,extra,rate]);
+}
 console.log('Passed: canonical article links on every page, actual content-based asset versions, module syntax, and independently checked guide examples.');
 console.log('Calculator template payload: '+Buffer.byteLength(template)+' bytes ('+gzipSync(template).length+' bytes gzip).');

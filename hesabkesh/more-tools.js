@@ -1,6 +1,6 @@
-import {compound, investmentReturn, investmentSteps} from './investment-math.js?v=01178139f4';
+import {compound, investmentReturn, investmentSteps} from './investment-math.js?v=8df00005bd';
 import {solarDate, parseSolarDate, englishDigits} from './tools-dates.js?v=e771544ba7';
-import calc from './calc.js?v=4f9c267fd2';
+import calc from './calc.js?v=fb7ab64760';
 import {persianDigits, formatNumberInput} from './number-display.js?v=7a03725f37';
 const $ = id => document.getElementById(id);
 const number = input => calc.parseNumberInput(input.value);
@@ -91,7 +91,7 @@ function showResult(prefix) {
   result.hidden = false;
   if (restoring) return;
   result.focus({preventScroll:true});
-  if (matchMedia('(max-width:680px)').matches) result.scrollIntoView({block:'start',behavior:preferredScrollBehavior()});
+  if (matchMedia('(max-width:680px)').matches || result.getBoundingClientRect().top < 0) result.scrollIntoView({block:'start',behavior:preferredScrollBehavior()});
 }
 function showError(prefix,error) {
   invalidate(prefix);
@@ -176,8 +176,9 @@ for (const prefix of ['compound','return']) {
   $(prefix+'-form').addEventListener('reset',event => {
     event.preventDefault();
     if (prefix === 'compound') {
-      ['compound-principal','compound-yield','compound-months'].forEach(id => { $(id).value=''; });
+      ['compound-principal','compound-yield','compound-months','compound-monthly'].forEach(id => { $(id).value=''; });
       setCompoundMode('percent');
+      syncUrl();
     } else {
       $('investment-deposits').replaceChildren(); addDeposit();
       $('investment-final-date').value = todaySolar(); $('investment-final-value').value = '';
@@ -192,14 +193,23 @@ $('compound-form').addEventListener('submit',event => {
     const yieldLabel = compoundMode === 'amount' ? 'مبلغ سود ماه اول' : 'نرخ سود ماهانه';
     const inputYield = readRequired('compound-yield',yieldLabel);
     const months = readRequired('compound-months','مدت سرمایه‌گذاری');
-    requireCondition('compound-principal', principal > 0, 'سرمایهٔ اولیه باید بیشتر از صفر باشد.');
+    const monthlyContribution = $('compound-monthly').value.trim() ? number($('compound-monthly')) : 0;
+    requireCondition('compound-monthly', Number.isFinite(monthlyContribution) && monthlyContribution >= 0, 'واریز ماهانه باید عددی برابر با صفر یا بیشتر باشد.');
+    requireCondition('compound-principal', principal >= 0, 'سرمایهٔ اولیه باید صفر یا بیشتر باشد.');
+    requireCondition('compound-principal', principal > 0 || monthlyContribution > 0, 'سرمایهٔ اولیه یا واریز ماهانه باید بیشتر از صفر باشد.');
+    requireCondition('compound-principal', principal > 0 || compoundMode === 'percent', 'وقتی سرمایهٔ اولیه صفر است، «نرخ سود ماهانه» را انتخاب کن.');
     requireCondition('compound-principal', principal <= Number.MAX_SAFE_INTEGER, 'سرمایهٔ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
     requireCondition('compound-yield', inputYield >= 0, yieldLabel+' باید صفر یا بیشتر باشد.');
     requireCondition('compound-months', Number.isInteger(months) && months >= 1 && months <= 1200, 'مدت را به تعداد ماه کامل، بین ۱ تا ۱۲۰۰ وارد کن.');
+    const totalContributed = principal + monthlyContribution * months;
+    requireCondition('compound-monthly', totalContributed <= Number.MAX_SAFE_INTEGER, 'مجموع واریزها برای محاسبهٔ دقیق بیش از حد بزرگ است.');
     const monthlyRate = compoundMode === 'amount' ? inputYield / principal : inputYield / 100;
-    const result = compound({principal,monthlyRate,months});
+    const result = compound({principal,monthlyRate,months,monthlyContribution});
     renderMoneyHeadline(result.finalValue); setText('compound-base',money(principal));
-    renderInvestmentChart('compound',principal,result.finalValue);
+    $('compound-monthly-row').hidden = $('compound-total-row').hidden = monthlyContribution === 0;
+    setText('compound-monthly-total',money(monthlyContribution * months));
+    setText('compound-total',money(totalContributed));
+    renderInvestmentChart('compound',totalContributed,result.finalValue);
     renderReturnReference('compound', result.annualRate);
     setText('compound-profit',money(result.profit)); setText('compound-simple',money(result.simpleValue));
     setText('compound-extra',money(result.compoundExtra));
@@ -303,6 +313,7 @@ window.moreToolsState = params => {
   const put = (key, value) => { if (value) params.set(key, value); };
   if ($('tool-return').hidden) {
     put('principal', rawAmount($('compound-principal')));
+    put('monthly', rawAmount($('compound-monthly')));
     put('yield', rawAmount($('compound-yield')));
     if (compoundMode === 'amount') params.set('ymode', 'amount');
     put('months', rawAmount($('compound-months')));
@@ -332,6 +343,7 @@ window.restoreMoreTools = params => {
     } else {
       if (params.get('ymode') === 'amount') setCompoundMode('amount');
       fill('compound-principal', 'principal', 'money');
+      fill('compound-monthly', 'monthly', 'money');
       fill('compound-yield', 'yield', compoundMode === 'amount' ? 'money' : 'rate');
       fill('compound-months', 'months', 'count');
       if (params.get('shared') === '1' && params.get('principal')) $('compound-form').requestSubmit();
@@ -341,10 +353,13 @@ window.restoreMoreTools = params => {
 document.querySelectorAll('[data-share-tool]').forEach(button => {
   button.addEventListener('click', () => shareParams(button, buildStateParams()));
 });
-$('compound-example').addEventListener('click',() => {
+window.loadCompoundExample = (monthlyContribution = 0) => {
+  switchTab('tools'); selectMoreTool('compound');
   setCompoundMode('percent'); $('compound-principal').value='۱۰۰٬۰۰۰٬۰۰۰';
+  $('compound-monthly').value = monthlyContribution ? formatNumberInput(String(monthlyContribution),'money') : '';
   $('compound-yield').value='۲'; $('compound-months').value='۱۲'; $('compound-form').requestSubmit();
-});
+};
+$('compound-example').addEventListener('click',() => loadCompoundExample());
 $('return-example').addEventListener('click',() => {
   $('investment-deposits').replaceChildren();
   addDeposit('۱۴۰۴/۰۲/۱۵', '۲۰٬۰۰۰٬۰۰۰');

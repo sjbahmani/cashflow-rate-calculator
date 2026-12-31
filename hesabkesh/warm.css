@@ -244,14 +244,14 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 .tabs > a { font-weight:500; }
 .tabs > .tab-btn.active { border-bottom-color:var(--primary); }
 
-/* One loan category, with only the selected entry method's fields visible. */
+/* Purchases and loans each offer four entry methods. */
 [hidden] { display:none !important; }
-.loan-entry .choice-stack, .loan-entry-choices {
+#installment-entry-choice .choice-stack, .loan-entry-choices {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:8px;
 }
-.loan-entry .choice-btn, .loan-entry-choices .choice-btn {
+#installment-entry-choice .choice-btn, .loan-entry-choices .choice-btn {
   min-width:0;
   text-align:right;
   padding:10px;
@@ -373,3 +373,27 @@ button:focus-visible, a:focus-visible, summary:focus-visible,
 .deposit-heading .flow-type{width:auto;flex:none;font:inherit;font-size:12px;color:var(--text);background:var(--surface,#fffcf6);border:1px solid var(--border);border-radius:4px;min-height:36px;padding:4px 8px}
 .investment-deposit[data-kind="withdrawal"] .deposit-heading strong{color:var(--primary)}
 .steps-table .steps-withdrawal td{color:var(--primary)}
+
+/* Guides follow the active calculator and stay out of the article reader. */
+.articles-view .seo-content, #landing-examples:not([hidden]) + .example-picker { display:none; }
+#landing-examples .guide-example-actions { margin:12px 0 6px; }
+#landing-examples .tool-example { text-align:center; background:var(--primary-light); }
+#landing-examples .choice-help { margin-bottom:18px; }
+#landing-examples a, .calculator-guide a { color:var(--primary); text-underline-offset:3px; }
+.seo-content .calculator-guide p { font-size:14px; max-width:80ch; line-height:2.1; }
+.seo-content .calculator-guide h3 { font-size:17px; }
+.calculator-guide .guide-table { max-width:780px; }
+.guide-example-actions { max-width:780px; }
+.guide-example-actions .tool-example:hover, #landing-examples .tool-example:hover { border-color:var(--primary); }
+@media (max-width:480px) {
+  .calculator-guide .guide-table { font-size:12px; }
+  .guide-table th, .guide-table td { padding:8px 2px; overflow-wrap:anywhere; }
+}
+
+/* Use the gap below the control for the short hint. Keep full messages in the alert. */
+#panel-installment .field:has(> :is(#inst-cash, #inst-monthly-rate, #inst-store-n)) { margin-bottom:26px; }
+:is(#inst-cash, #inst-monthly-rate, #inst-store-n) + .inline-field-error {
+  font-size:12px;
+  line-height:20px;
+  margin:2px 0 -22px;
+}

@@ -1,16 +1,23 @@
 // Investment calculations; all returns are before inflation, fees and taxes.
 const DAY = 86400000;
-export function compound({principal, monthlyRate, months}) {
-  if (!Number.isFinite(principal) || principal <= 0) throw new Error('مبلغ اولیه باید بیشتر از صفر باشد.');
+export function compound({principal, monthlyRate, months, monthlyContribution = 0}) {
+  if (!Number.isFinite(monthlyContribution) || monthlyContribution < 0) throw new Error('واریز ماهانه باید صفر یا بیشتر باشد.');
+  if (!Number.isFinite(principal) || principal < 0 || (principal === 0 && monthlyContribution === 0)) throw new Error('سرمایهٔ اولیه یا واریز ماهانه باید بیشتر از صفر باشد.');
   if (!Number.isFinite(monthlyRate) || monthlyRate < 0) throw new Error('سود ماهانه باید صفر یا بیشتر باشد.');
   if (!Number.isInteger(months) || months < 1 || months > 1200) throw new Error('مدت را بین ۱ تا ۱۲۰۰ ماه وارد کن.');
   if (principal > Number.MAX_SAFE_INTEGER) throw new Error('مبلغ اولیه برای محاسبهٔ دقیق بیش از حد بزرگ است.');
-  const finalValue = principal * Math.pow(1 + monthlyRate, months);
-  const simpleValue = principal * (1 + monthlyRate * months);
+  const totalContributed = principal + monthlyContribution * months;
+  if (totalContributed > Number.MAX_SAFE_INTEGER) throw new Error('مجموع واریزها برای محاسبهٔ دقیق بیش از حد بزرگ است.');
+  // Deposits arrive after each month's interest, including the final month.
+  // Their growth factors are (1+r)^(n-1), ..., 1. Avoid cancellation near r=0.
+  const factor = monthlyRate === 0 || months === 1 ? months : Math.expm1(months * Math.log1p(monthlyRate)) / monthlyRate;
+  const finalValue = principal * Math.pow(1 + monthlyRate, months) + monthlyContribution * factor;
+  // For simple interest the same deposits earn for n-1, n-2, ..., 0 months.
+  const simpleValue = principal * (1 + monthlyRate * months) + monthlyContribution * months * (1 + monthlyRate * (months - 1) / 2);
   const annualRate = Math.expm1(12 * Math.log1p(monthlyRate));
   if (![finalValue, simpleValue, annualRate].every(Number.isFinite)) throw new Error('نتیجه از محدودهٔ محاسبه بزرگ‌تر است؛ نرخ یا مدت را کمتر کن.');
   if (finalValue > Number.MAX_SAFE_INTEGER) throw new Error('موجودی نهایی برای نمایش دقیق بیش از حد بزرگ می‌شود؛ نرخ یا مدت را کمتر کن.');
-  return {finalValue, profit: finalValue - principal, simpleValue, compoundExtra: finalValue - simpleValue, annualRate};
+  return {finalValue, profit: finalValue - totalContributed, simpleValue, compoundExtra: finalValue - simpleValue, annualRate};
 }
 
 // Every real root of f(q) = Σ cᵢ·e^(q·tᵢ), found rigorously rather than by a

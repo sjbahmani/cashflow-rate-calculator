@@ -135,9 +135,22 @@ function solveAnnualEffectiveWithGrace(pv, gracePmt, graceN, payment, repayN) {
   return aprFromMonthly(r);
 }
 
+// A flat seller charge is based on the same initial amount for every
+// installment. First-payment timing changes the effective rate, not this quote.
+function storeTotal(inp) {
+  if (inp.storeKind === 'total') return inp.storeValue;
+  if (inp.storeKind === 'monthly') {
+    const base = inp.monthlyBase === 'cash' ? inp.cash : inp.cash - inp.down;
+    return inp.cash + base * inp.storeValue / 100 * inp.storeN;
+  }
+  const profit = inp.storeUnit === 'percent' ? inp.cash * inp.storeValue / 100 : inp.storeValue;
+  return inp.cash + profit;
+}
+
 // inp: cash, down, mode ('payment' | 'store' | 'variable'), payment, n,
 // storeUnit ('amount' | 'percent', whole-term percent of cash, extra only),
-// storeKind ('extra' | 'total'), storeValue, storeN, varPayments, firstPaymentNow,
+// storeKind ('extra' | 'total' | 'monthly'), storeValue, storeN, varPayments, firstPaymentNow,
+// monthlyBase ('financed' | 'cash', purchases only, storeValue is the monthly percentage),
 // kind ('purchase' | 'loan'). For a loan, cash is the loan amount and down is the upfront fee,
 // which the lender's stated interest or total repayment does not include.
 const INST_WORDS = {
@@ -166,14 +179,23 @@ function installment(inp) {
 
   if (inp.mode === 'store') {
     n = inp.storeN;
-    if (!isFinite(inp.storeValue) || inp.storeValue < 0 || !n) {
-      return { error: `لطفاً ${w.extra} یا ${w.total} و تعداد اقساط را وارد کنید.` };
-    }
-    if (n < 1 || n > 360 || Math.floor(n) !== n) {
+    if (!isFinite(n) || n < 1 || n > 360 || Math.floor(n) !== n) {
       return { error: 'تعداد اقساط باید بین ۱ تا ۳۶۰ ماه باشد.' };
     }
-    const profit = inp.storeUnit === 'percent' ? cash * inp.storeValue / 100 : inp.storeValue;
-    const totalPaidFromStore = inp.storeKind === 'extra' ? cash + profit : inp.storeValue;
+    if (inp.storeKind === 'monthly') {
+      if (isLoan || (inp.monthlyBase !== 'financed' && inp.monthlyBase !== 'cash')) {
+        return { error: 'مبنای سود ماهانه فروشنده را برای خرید قسطی انتخاب کنید.' };
+      }
+      if (typeof inp.storeValue !== 'number' || !isFinite(inp.storeValue) || inp.storeValue < 0) {
+        return { error: 'درصد سود ماهانه فروشنده باید صفر یا بیشتر باشد.' };
+      }
+    } else if (!isFinite(inp.storeValue) || inp.storeValue < 0) {
+      return { error: `لطفاً ${w.extra} یا ${w.total} و تعداد اقساط را وارد کنید.` };
+    }
+    const totalPaidFromStore = storeTotal(inp);
+    if (!isFinite(totalPaidFromStore) || totalPaidFromStore > 9007199254740991) {
+      return { error: 'مبلغ کل پرداخت از محدودهٔ محاسبه بیشتر است.' };
+    }
     if (totalPaidFromStore < cash) {
       return { error: inp.storeKind === 'extra'
         ? `${w.extra} نمی‌تواند منفی باشد.`
@@ -325,7 +347,25 @@ function loan(inp) {
   };
 }
 
+// Ten-year example, not a universal bank schedule. Each year's first
+// payment is a fee of 4% of opening principal. Round cumulatively so
+// the 110 principal payments add up to the exact whole-toman loan.
+function marriageSchedule(amount) {
+  const payments = [];
+  let repaid = 0;
+  for (let year = 0; year < 10; year++) {
+    payments.push(Math.round((amount - repaid) * 0.04));
+    for (let month = 1; month <= 11; month++) {
+      const cumulative = Math.round(amount * (11 * year + month) / 110);
+      payments.push(cumulative - repaid);
+      repaid = cumulative;
+    }
+  }
+  return payments;
+}
+
 export default {
+  marriageSchedule,
   COMPARISON_BENCHMARK,
   benchmarkProfile,
   toPersian,
@@ -335,6 +375,7 @@ export default {
   fmtPct,
   monthlyFromAnnualEffective,
   verdictProfile,
+  storeTotal,
   installment,
   loan
 };
